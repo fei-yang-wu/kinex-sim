@@ -80,6 +80,9 @@ def world(description):
         "stop": operation("Cancel the pending wait.", "service", "input", "/world/stop",
                           "std_srvs/srv/Trigger"),
     }
+    # Kinex shows the world description while keeping its clock services out of the device list.
+    description += (" A refused command may raise kinex.OperationError on the next wait."
+                    " No further motion is possible after the episode ends.")
     value = device("world", "world", description, ops, observation="now")
     value.update(source="default", method="unknown", bounds=None, surfaces=[],
                  frames={"base": {"parent": None, "translation_m": None, "rotation_xyzw": None}})

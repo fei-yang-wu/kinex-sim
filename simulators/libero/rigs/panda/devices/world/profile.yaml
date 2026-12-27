@@ -43,7 +43,7 @@ meta:
   created_at: '2026-10-19T00:00:00Z'
   updated_at: '2026-10-20T17:24:01.458Z'
 type: world
-description: World time and waits.
+description: World time and waits. A refused command may raise kinex.OperationError on the next wait. No further motion is possible after the episode ends.
 source: default
 method: unknown
 calibrated_at: null
