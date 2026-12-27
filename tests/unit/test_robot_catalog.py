@@ -99,6 +99,9 @@ def test_every_rig_exports_loaded_profiles_on_kinex_sim_endpoints(tmp_path, iden
     overrides = config["configurations"][configuration]["devices"] if configuration else {}
     assert config["devices"] | overrides | {"world": "world"} == {
         name: profile["type"] for name, profile in profiles.items()}
+    # Kinex shows the device description even when it omits the standard world services.
+    assert "kinex.OperationError" in profiles["world"]["description"]
+    assert "after the episode ends" in profiles["world"]["description"]
     # Besides its profiles, the content its standard devices or its configuration ship, never both.
     source = configuration_directory(PROJECT, identifier, configuration) / "workspace"
     shipped = {name for name in SHIPPED if (source / name).is_dir()}
