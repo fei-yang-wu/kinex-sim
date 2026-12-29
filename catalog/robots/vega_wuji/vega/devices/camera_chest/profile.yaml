@@ -1,0 +1,87 @@
+name: camera_chest
+runtime:
+  domain_id: 0
+  nodes: []
+  ready_timeout_s: 30
+operations:
+  image:
+    description: rgb8 images stamped at acquisition in optical frame camera_chest/base.
+    transport: topic
+    direction: output
+    endpoint: /camera_chest/image
+    type: sensor_msgs/msg/Image
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 10
+  depth:
+    description: 16UC1 depth registered to image, in millimetres, with the image's stamp; 0 marks missing samples.
+    transport: topic
+    direction: output
+    endpoint: /camera_chest/depth
+    type: sensor_msgs/msg/Image
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 10
+  camera_info:
+    description: CameraInfo mirroring the profile's color geometry.
+    transport: topic
+    direction: output
+    endpoint: /camera_chest/camera_info
+    type: sensor_msgs/msg/CameraInfo
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: transient_local
+    timeout_s: 10
+loaded: true
+meta:
+  created_at: '2026-12-15T00:00:00Z'
+  updated_at: '2026-12-15T00:00:00Z'
+type: rgbd
+description: Chest RGB-D camera on the torso, 55 deg down, for close hand views.
+source: introspected
+calibrated_at: null
+method: introspection
+color:
+  width: 424
+  height: 240
+  fps: null
+  projection:
+    model: pinhole
+    fx: 148.18765878420618
+    fy: 148.18765878420618
+    cx: 211.5
+    cy: 119.5
+    skew: 0
+  distortion:
+    model: none
+depth:
+  width: 424
+  height: 240
+  fps: null
+  quantity: z
+  scale_m_per_unit: 0.001
+  invalid_value: 0
+  valid_range_m:
+    min: 0.02
+    max: 20.0
+  reliable_range_m:
+    min: 0.02
+    max: 20.0
+  registration: color
+frames:
+  base:
+    translation_m:
+    - 0.0
+    - -0.11
+    - 0.18
+    rotation_xyzw:
+    - 0.0
+    - 0.953716950748
+    - -0.300705799504
+    - 0.0
+    parent: vega:torso_flip_link

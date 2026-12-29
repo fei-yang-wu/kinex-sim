@@ -1,0 +1,863 @@
+<?xml version="1.0"?>
+<!-- Dexmate Vega 1U + two Wuji Hand 2.1, kinematic only, written from the robot USD by kinex_sim_vega_wuji.urdf. Root base_link is fixed in the world at [0.891, 0.0, 0.163] xyzw [0.0, 0.0, 1.0, 0.0]. -->
+<robot name="vega">
+  <link name="base_link"/>
+  <link name="lift_link"/>
+  <link name="torso_flip_link"/>
+  <link name="arm_center"/>
+  <link name="L_arm_l1"/>
+  <link name="L_arm_l2"/>
+  <link name="L_arm_l3"/>
+  <link name="L_arm_l4"/>
+  <link name="L_arm_l5"/>
+  <link name="L_arm_l6"/>
+  <link name="L_arm_l7"/>
+  <link name="L_arm_l8"/>
+  <link name="L_ee"/>
+  <link name="R_arm_l1"/>
+  <link name="R_arm_l2"/>
+  <link name="R_arm_l3"/>
+  <link name="R_arm_l4"/>
+  <link name="R_arm_l5"/>
+  <link name="R_arm_l6"/>
+  <link name="R_arm_l7"/>
+  <link name="R_arm_l8"/>
+  <link name="R_ee"/>
+  <link name="head_l1"/>
+  <link name="head_l2"/>
+  <link name="head_l3"/>
+  <link name="zed_left_camera"/>
+  <link name="zed_depth_frame"/>
+  <link name="zed_right_camera"/>
+  <link name="r_mount"/>
+  <link name="r_wrist"/>
+  <link name="r_adductor_pollicis_cover"/>
+  <link name="r_hypothenar_cover"/>
+  <link name="r_index_finger_proximal"/>
+  <link name="r_index_finger_proximal_abd"/>
+  <link name="r_index_finger_middle"/>
+  <link name="r_index_finger_distal"/>
+  <link name="r_index_finger_tip"/>
+  <link name="r_index_finger_middle_cover"/>
+  <link name="r_index_finger_proximal_abd_cover"/>
+  <link name="r_index_palm_cover"/>
+  <link name="r_middle_finger_proximal"/>
+  <link name="r_middle_finger_proximal_abd"/>
+  <link name="r_middle_finger_middle"/>
+  <link name="r_middle_finger_distal"/>
+  <link name="r_middle_finger_tip"/>
+  <link name="r_middle_finger_middle_cover"/>
+  <link name="r_middle_finger_proximal_abd_cover"/>
+  <link name="r_middle_palm_cover"/>
+  <link name="r_midpalm_cover"/>
+  <link name="r_palm_index_cover"/>
+  <link name="r_palm_middle_cover"/>
+  <link name="r_palm_ring_cover"/>
+  <link name="r_pinky_proximal"/>
+  <link name="r_pinky_proximal_abd"/>
+  <link name="r_pinky_middle"/>
+  <link name="r_pinky_distal"/>
+  <link name="r_pinky_tip"/>
+  <link name="r_pinky_middle_cover"/>
+  <link name="r_pinky_proximal_abd_cover"/>
+  <link name="r_pinky_proximal_cover"/>
+  <link name="r_ring_finger_proximal"/>
+  <link name="r_ring_finger_proximal_abd"/>
+  <link name="r_ring_finger_middle"/>
+  <link name="r_ring_finger_distal"/>
+  <link name="r_ring_finger_tip"/>
+  <link name="r_ring_finger_middle_cover"/>
+  <link name="r_ring_finger_proximal_abd_cover"/>
+  <link name="r_ring_palm_cover"/>
+  <link name="r_thenar_cover"/>
+  <link name="r_thumb_proximal"/>
+  <link name="r_thumb_proximal_abd"/>
+  <link name="r_thumb_middle"/>
+  <link name="r_thumb_distal"/>
+  <link name="r_thumb_tip"/>
+  <link name="r_thumb_middle_cover"/>
+  <link name="r_thumb_palm_cover"/>
+  <link name="r_wrist_imu_frame"/>
+  <link name="l_mount"/>
+  <link name="l_wrist"/>
+  <link name="l_adductor_pollicis_cover"/>
+  <link name="l_hypothenar_cover"/>
+  <link name="l_index_finger_proximal"/>
+  <link name="l_index_finger_proximal_abd"/>
+  <link name="l_index_finger_middle"/>
+  <link name="l_index_finger_distal"/>
+  <link name="l_index_finger_tip"/>
+  <link name="l_index_finger_middle_cover"/>
+  <link name="l_index_finger_proximal_abd_cover"/>
+  <link name="l_index_palm_cover"/>
+  <link name="l_middle_finger_proximal"/>
+  <link name="l_middle_finger_proximal_abd"/>
+  <link name="l_middle_finger_middle"/>
+  <link name="l_middle_finger_distal"/>
+  <link name="l_middle_finger_tip"/>
+  <link name="l_middle_finger_middle_cover"/>
+  <link name="l_middle_finger_proximal_abd_cover"/>
+  <link name="l_middle_palm_cover"/>
+  <link name="l_midpalm_cover"/>
+  <link name="l_palm_index_cover"/>
+  <link name="l_palm_middle_cover"/>
+  <link name="l_palm_ring_cover"/>
+  <link name="l_pinky_proximal"/>
+  <link name="l_pinky_proximal_abd"/>
+  <link name="l_pinky_middle"/>
+  <link name="l_pinky_distal"/>
+  <link name="l_pinky_tip"/>
+  <link name="l_pinky_middle_cover"/>
+  <link name="l_pinky_proximal_abd_cover"/>
+  <link name="l_pinky_proximal_cover"/>
+  <link name="l_ring_finger_proximal"/>
+  <link name="l_ring_finger_proximal_abd"/>
+  <link name="l_ring_finger_middle"/>
+  <link name="l_ring_finger_distal"/>
+  <link name="l_ring_finger_tip"/>
+  <link name="l_ring_finger_middle_cover"/>
+  <link name="l_ring_finger_proximal_abd_cover"/>
+  <link name="l_ring_palm_cover"/>
+  <link name="l_thenar_cover"/>
+  <link name="l_thumb_proximal"/>
+  <link name="l_thumb_proximal_abd"/>
+  <link name="l_thumb_middle"/>
+  <link name="l_thumb_distal"/>
+  <link name="l_thumb_tip"/>
+  <link name="l_thumb_middle_cover"/>
+  <link name="l_thumb_palm_cover"/>
+  <link name="l_wrist_imu_frame"/>
+  <joint name="arm_center_j0" type="fixed">
+    <parent link="torso_flip_link"/>
+    <child link="arm_center"/>
+    <origin xyz="0 0.03852 0.25982" rpy="0 -0 -1.57079005"/>
+  </joint>
+  <joint name="L_arm_j1" type="revolute">
+    <parent link="arm_center"/>
+    <child link="L_arm_l1"/>
+    <origin xyz="0 0.16946 0" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.071" upper="3.071" effort="100" velocity="10"/>
+  </joint>
+  <joint name="L_arm_j2" type="revolute">
+    <parent link="L_arm_l1"/>
+    <child link="L_arm_l2"/>
+    <origin xyz="0.04 0.06 0.0454" rpy="0 -0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.453" upper="1.553" effort="100" velocity="10"/>
+  </joint>
+  <joint name="L_arm_j3" type="revolute">
+    <parent link="L_arm_l2"/>
+    <child link="L_arm_l3"/>
+    <origin xyz="0.1644 0 -0.043" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-3.071" upper="3.071" effort="100" velocity="10"/>
+  </joint>
+  <joint name="L_arm_j4" type="revolute">
+    <parent link="L_arm_l3"/>
+    <child link="L_arm_l4"/>
+    <origin xyz="0.113 0.0433 0.06" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.071" upper="0.244" effort="100" velocity="10"/>
+  </joint>
+  <joint name="L_arm_j5" type="revolute">
+    <parent link="L_arm_l4"/>
+    <child link="L_arm_l5"/>
+    <origin xyz="0.1938 -0.0434 -0.04" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-3.071" upper="3.071" effort="100" velocity="10"/>
+  </joint>
+  <joint name="L_arm_j6" type="revolute">
+    <parent link="L_arm_l5"/>
+    <child link="L_arm_l6"/>
+    <origin xyz="0.0762 0.0319 0" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.396" upper="1.396" effort="100" velocity="10"/>
+  </joint>
+  <joint name="L_arm_j7" type="revolute">
+    <parent link="L_arm_l6"/>
+    <child link="L_arm_l7"/>
+    <origin xyz="0.065 -0.032 0.0319" rpy="0 -0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.378" upper="1.117" effort="100" velocity="10"/>
+  </joint>
+  <joint name="L_arm_j8" type="fixed">
+    <parent link="L_arm_l7"/>
+    <child link="L_arm_l8"/>
+    <origin xyz="0.11597 0 -0.032" rpy="0 1.57053465 0"/>
+  </joint>
+  <joint name="L_ee_j0" type="fixed">
+    <parent link="L_arm_l8"/>
+    <child link="L_ee"/>
+    <origin xyz="0 0 0" rpy="0 -0 -1.57079005"/>
+  </joint>
+  <joint name="R_arm_j1" type="revolute">
+    <parent link="arm_center"/>
+    <child link="R_arm_l1"/>
+    <origin xyz="0 -0.16946 0" rpy="0 -0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-3.071" upper="3.071" effort="100" velocity="10"/>
+  </joint>
+  <joint name="R_arm_j2" type="revolute">
+    <parent link="R_arm_l1"/>
+    <child link="R_arm_l2"/>
+    <origin xyz="0.04 -0.06 0.0454" rpy="0 -0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.553" upper="0.453" effort="100" velocity="10"/>
+  </joint>
+  <joint name="R_arm_j3" type="revolute">
+    <parent link="R_arm_l2"/>
+    <child link="R_arm_l3"/>
+    <origin xyz="0.1644 0 -0.043" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-3.071" upper="3.071" effort="100" velocity="10"/>
+  </joint>
+  <joint name="R_arm_j4" type="revolute">
+    <parent link="R_arm_l3"/>
+    <child link="R_arm_l4"/>
+    <origin xyz="0.113 0.0433 0.06" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.071" upper="0.244" effort="100" velocity="10"/>
+  </joint>
+  <joint name="R_arm_j5" type="revolute">
+    <parent link="R_arm_l4"/>
+    <child link="R_arm_l5"/>
+    <origin xyz="0.1938 -0.0434 -0.04" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-3.071" upper="3.071" effort="100" velocity="10"/>
+  </joint>
+  <joint name="R_arm_j6" type="revolute">
+    <parent link="R_arm_l5"/>
+    <child link="R_arm_l6"/>
+    <origin xyz="0.0762 -0.0319 0" rpy="0 -0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-1.396" upper="1.396" effort="100" velocity="10"/>
+  </joint>
+  <joint name="R_arm_j7" type="revolute">
+    <parent link="R_arm_l6"/>
+    <child link="R_arm_l7"/>
+    <origin xyz="0.065 0.032 0.0319" rpy="0 -0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.117" upper="1.378" effort="100" velocity="10"/>
+  </joint>
+  <joint name="R_arm_j8" type="fixed">
+    <parent link="R_arm_l7"/>
+    <child link="R_arm_l8"/>
+    <origin xyz="0.11597 0 -0.032" rpy="0 1.57053465 0"/>
+  </joint>
+  <joint name="R_ee_j0" type="fixed">
+    <parent link="R_arm_l8"/>
+    <child link="R_ee"/>
+    <origin xyz="0 0 0" rpy="0 -0 1.57079005"/>
+  </joint>
+  <joint name="zed_left_camera_mount" type="fixed">
+    <parent link="head_l3"/>
+    <child link="zed_left_camera"/>
+    <origin xyz="0.0365 0.023 0.0489" rpy="-1.57079009 -3.42283271e-08 -1.57079012"/>
+  </joint>
+  <joint name="zed_left_depth_mount" type="fixed">
+    <parent link="head_l3"/>
+    <child link="zed_depth_frame"/>
+    <origin xyz="0.025 0.023 0.0489" rpy="-1.57079009 -3.42283271e-08 -1.57079012"/>
+  </joint>
+  <joint name="zed_right_camera_mount" type="fixed">
+    <parent link="head_l3"/>
+    <child link="zed_right_camera"/>
+    <origin xyz="0.0365 -0.027 0.0489" rpy="-1.57079009 -3.42283271e-08 -1.57079012"/>
+  </joint>
+  <joint name="Lift_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="lift_link"/>
+    <origin xyz="0 0 0.01" rpy="0 -0 1.57079005"/>
+  </joint>
+  <joint name="torso_flip_fixed" type="fixed">
+    <parent link="lift_link"/>
+    <child link="torso_flip_link"/>
+    <origin xyz="0 -0.06187 0.786" rpy="0 -0 0"/>
+  </joint>
+  <joint name="head_j1_fixed" type="fixed">
+    <parent link="arm_center"/>
+    <child link="head_l1"/>
+    <origin xyz="-0.0735 -0.0725 0.014" rpy="0 -0 0"/>
+  </joint>
+  <joint name="head_j2_fixed" type="fixed">
+    <parent link="head_l1"/>
+    <child link="head_l2"/>
+    <origin xyz="0 0.0725 -0.0035" rpy="0 -0 0"/>
+  </joint>
+  <joint name="head_j3_fixed" type="fixed">
+    <parent link="head_l2"/>
+    <child link="head_l3"/>
+    <origin xyz="0 0.002 0.0495" rpy="0 -0 0"/>
+  </joint>
+  <joint name="R_wuji_mount" type="fixed">
+    <parent link="R_arm_l8"/>
+    <child link="r_mount"/>
+    <origin xyz="0 0 0.00712" rpy="3.14159265 -0 3.14159265"/>
+  </joint>
+  <joint name="L_wuji_mount" type="fixed">
+    <parent link="L_arm_l8"/>
+    <child link="l_mount"/>
+    <origin xyz="0 0 0.00712" rpy="3.14159265 -0 3.14159265"/>
+  </joint>
+  <joint name="r_wrist_fixed" type="fixed">
+    <parent link="r_mount"/>
+    <child link="r_wrist"/>
+    <origin xyz="0.00300045 0 -0.0284983" rpy="0 -0 1.63383593e-05"/>
+  </joint>
+  <joint name="r_adductor_pollicis_cover_fixed" type="fixed">
+    <parent link="r_wrist"/>
+    <child link="r_adductor_pollicis_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_hypothenar_cover_fixed" type="fixed">
+    <parent link="r_wrist"/>
+    <child link="r_hypothenar_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_index_finger_mcp_flex" type="revolute">
+    <parent link="r_wrist"/>
+    <child link="r_index_finger_proximal"/>
+    <origin xyz="0.0249179 -0.00302555 -0.0692051" rpy="-0.0430893854 -0.169315666 0.100892459"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_index_finger_mcp_abd" type="revolute">
+    <parent link="r_index_finger_proximal"/>
+    <child link="r_index_finger_proximal_abd"/>
+    <origin xyz="0 -0.0012 -0.0145" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.698" upper="0.698" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_index_finger_pip" type="revolute">
+    <parent link="r_index_finger_proximal_abd"/>
+    <child link="r_index_finger_middle"/>
+    <origin xyz="0 0 -0.0376" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="2.094" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_index_finger_dip" type="revolute">
+    <parent link="r_index_finger_middle"/>
+    <child link="r_index_finger_distal"/>
+    <origin xyz="0 0 -0.0295" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_index_finger_tip_fixed" type="fixed">
+    <parent link="r_index_finger_distal"/>
+    <child link="r_index_finger_tip"/>
+    <origin xyz="-3.35366e-05 0.000137601 -0.0245946" rpy="0.00565316304 -0 0"/>
+  </joint>
+  <joint name="r_index_finger_middle_cover_fixed" type="fixed">
+    <parent link="r_index_finger_middle"/>
+    <child link="r_index_finger_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_index_finger_proximal_abd_cover_fixed" type="fixed">
+    <parent link="r_index_finger_proximal_abd"/>
+    <child link="r_index_finger_proximal_abd_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_index_palm_cover_fixed" type="fixed">
+    <parent link="r_index_finger_proximal"/>
+    <child link="r_index_palm_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_middle_finger_mcp_flex" type="revolute">
+    <parent link="r_wrist"/>
+    <child link="r_middle_finger_proximal"/>
+    <origin xyz="0.00334815 -0.00800305 -0.0738469" rpy="-0.0338900446 -0.0213930584 -0.00073166791"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_middle_finger_mcp_abd" type="revolute">
+    <parent link="r_middle_finger_proximal"/>
+    <child link="r_middle_finger_proximal_abd"/>
+    <origin xyz="0 -0.0012 -0.0145" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.698" upper="0.698" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_middle_finger_pip" type="revolute">
+    <parent link="r_middle_finger_proximal_abd"/>
+    <child link="r_middle_finger_middle"/>
+    <origin xyz="0 0 -0.0376" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="2.094" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_middle_finger_dip" type="revolute">
+    <parent link="r_middle_finger_middle"/>
+    <child link="r_middle_finger_distal"/>
+    <origin xyz="0 0 -0.0295" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_middle_finger_tip_fixed" type="fixed">
+    <parent link="r_middle_finger_distal"/>
+    <child link="r_middle_finger_tip"/>
+    <origin xyz="-3.35366e-05 0.000137601 -0.0245946" rpy="0.00565316304 -0 0"/>
+  </joint>
+  <joint name="r_middle_finger_middle_cover_fixed" type="fixed">
+    <parent link="r_middle_finger_middle"/>
+    <child link="r_middle_finger_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_middle_finger_proximal_abd_cover_fixed" type="fixed">
+    <parent link="r_middle_finger_proximal_abd"/>
+    <child link="r_middle_finger_proximal_abd_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_middle_palm_cover_fixed" type="fixed">
+    <parent link="r_middle_finger_proximal"/>
+    <child link="r_middle_palm_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_midpalm_cover_fixed" type="fixed">
+    <parent link="r_wrist"/>
+    <child link="r_midpalm_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_palm_index_cover_fixed" type="fixed">
+    <parent link="r_wrist"/>
+    <child link="r_palm_index_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_palm_middle_cover_fixed" type="fixed">
+    <parent link="r_wrist"/>
+    <child link="r_palm_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_palm_ring_cover_fixed" type="fixed">
+    <parent link="r_wrist"/>
+    <child link="r_palm_ring_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_pinky_mcp_flex" type="revolute">
+    <parent link="r_wrist"/>
+    <child link="r_pinky_proximal"/>
+    <origin xyz="-0.0355379 -0.000433167 -0.0564795" rpy="-0.0253689687 0.216723121 -0.13499842"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_pinky_mcp_abd" type="revolute">
+    <parent link="r_pinky_proximal"/>
+    <child link="r_pinky_proximal_abd"/>
+    <origin xyz="0 -0.0012 -0.0145" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.698" upper="0.698" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_pinky_pip" type="revolute">
+    <parent link="r_pinky_proximal_abd"/>
+    <child link="r_pinky_middle"/>
+    <origin xyz="0 0 -0.0336" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="2.094" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_pinky_dip" type="revolute">
+    <parent link="r_pinky_middle"/>
+    <child link="r_pinky_distal"/>
+    <origin xyz="0 0 -0.0275" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_pinky_tip_fixed" type="fixed">
+    <parent link="r_pinky_distal"/>
+    <child link="r_pinky_tip"/>
+    <origin xyz="-3.35366e-05 -0.000495058 -0.02459" rpy="-0.0200712863 -0 0"/>
+  </joint>
+  <joint name="r_pinky_middle_cover_fixed" type="fixed">
+    <parent link="r_pinky_middle"/>
+    <child link="r_pinky_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_pinky_proximal_abd_cover_fixed" type="fixed">
+    <parent link="r_pinky_proximal_abd"/>
+    <child link="r_pinky_proximal_abd_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_pinky_proximal_cover_fixed" type="fixed">
+    <parent link="r_pinky_proximal"/>
+    <child link="r_pinky_proximal_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_ring_finger_mcp_flex" type="revolute">
+    <parent link="r_wrist"/>
+    <child link="r_ring_finger_proximal"/>
+    <origin xyz="-0.0176129 -0.00529263 -0.066007" rpy="-0.0144275587 0.109278567 -0.0680571724"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_ring_finger_mcp_abd" type="revolute">
+    <parent link="r_ring_finger_proximal"/>
+    <child link="r_ring_finger_proximal_abd"/>
+    <origin xyz="0 -0.0012 -0.0145" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.698" upper="0.698" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_ring_finger_pip" type="revolute">
+    <parent link="r_ring_finger_proximal_abd"/>
+    <child link="r_ring_finger_middle"/>
+    <origin xyz="0 0 -0.0376" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="2.094" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_ring_finger_dip" type="revolute">
+    <parent link="r_ring_finger_middle"/>
+    <child link="r_ring_finger_distal"/>
+    <origin xyz="0 0 -0.0295" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_ring_finger_tip_fixed" type="fixed">
+    <parent link="r_ring_finger_distal"/>
+    <child link="r_ring_finger_tip"/>
+    <origin xyz="-3.35366e-05 0.000137601 -0.0245946" rpy="0.00565316304 -0 0"/>
+  </joint>
+  <joint name="r_ring_finger_middle_cover_fixed" type="fixed">
+    <parent link="r_ring_finger_middle"/>
+    <child link="r_ring_finger_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_ring_finger_proximal_abd_cover_fixed" type="fixed">
+    <parent link="r_ring_finger_proximal_abd"/>
+    <child link="r_ring_finger_proximal_abd_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_ring_palm_cover_fixed" type="fixed">
+    <parent link="r_ring_finger_proximal"/>
+    <child link="r_ring_palm_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_thenar_cover_fixed" type="fixed">
+    <parent link="r_wrist"/>
+    <child link="r_thenar_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_thumb_cmc_flex" type="revolute">
+    <parent link="r_wrist"/>
+    <child link="r_thumb_proximal"/>
+    <origin xyz="0.0177344 0.00843768 -0.0158922" rpy="-1.72071841 -1.04500945 2.04334064"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.187" upper="1.291" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_thumb_cmc_abd" type="revolute">
+    <parent link="r_thumb_proximal"/>
+    <child link="r_thumb_proximal_abd"/>
+    <origin xyz="0.000247878 -0.000536583 -0.0147535" rpy="0.205291546 0.700508171 0.0252375517"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.484" upper="0.698" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_thumb_mcp" type="revolute">
+    <parent link="r_thumb_proximal_abd"/>
+    <child link="r_thumb_middle"/>
+    <origin xyz="-4.20091e-05 -2.67627e-05 -0.0324956" rpy="-1.62901165e-09 0.0872664633 0.567232027"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_thumb_ip" type="revolute">
+    <parent link="r_thumb_middle"/>
+    <child link="r_thumb_distal"/>
+    <origin xyz="5e-05 0 -0.035" rpy="0 -0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="r_thumb_tip_fixed" type="fixed">
+    <parent link="r_thumb_distal"/>
+    <child link="r_thumb_tip"/>
+    <origin xyz="0.000441886 -0.00147203 -0.0298672" rpy="-0.0490868604 -0 0"/>
+  </joint>
+  <joint name="r_thumb_middle_cover_fixed" type="fixed">
+    <parent link="r_thumb_middle"/>
+    <child link="r_thumb_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_thumb_palm_cover_fixed" type="fixed">
+    <parent link="r_thumb_proximal"/>
+    <child link="r_thumb_palm_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="r_wrist_imu_frame_fixed" type="fixed">
+    <parent link="r_wrist"/>
+    <child link="r_wrist_imu_frame"/>
+    <origin xyz="-0.0132114 -0.00915809 -0.0308059" rpy="-1.52191741 -1.52965293 2.80450123"/>
+  </joint>
+  <joint name="l_wrist_fixed" type="fixed">
+    <parent link="l_mount"/>
+    <child link="l_wrist"/>
+    <origin xyz="0.00300066 0 -0.0285015" rpy="0 -0 -1.63383593e-05"/>
+  </joint>
+  <joint name="l_adductor_pollicis_cover_fixed" type="fixed">
+    <parent link="l_wrist"/>
+    <child link="l_adductor_pollicis_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_hypothenar_cover_fixed" type="fixed">
+    <parent link="l_wrist"/>
+    <child link="l_hypothenar_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_index_finger_mcp_flex" type="revolute">
+    <parent link="l_wrist"/>
+    <child link="l_index_finger_proximal"/>
+    <origin xyz="0.0249177 0.00302555 -0.0692018" rpy="0.0430893854 -0.169315666 -0.100892482"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_index_finger_mcp_abd" type="revolute">
+    <parent link="l_index_finger_proximal"/>
+    <child link="l_index_finger_proximal_abd"/>
+    <origin xyz="0 0.0012 -0.0145" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.698" upper="0.698" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_index_finger_pip" type="revolute">
+    <parent link="l_index_finger_proximal_abd"/>
+    <child link="l_index_finger_middle"/>
+    <origin xyz="0 0 -0.0376" rpy="0 -0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="2.094" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_index_finger_dip" type="revolute">
+    <parent link="l_index_finger_middle"/>
+    <child link="l_index_finger_distal"/>
+    <origin xyz="0 0 -0.0295" rpy="0 -0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_index_finger_tip_fixed" type="fixed">
+    <parent link="l_index_finger_distal"/>
+    <child link="l_index_finger_tip"/>
+    <origin xyz="-3.35366e-05 -0.000137601 -0.0245946" rpy="-0.00565316304 -0 0"/>
+  </joint>
+  <joint name="l_index_finger_middle_cover_fixed" type="fixed">
+    <parent link="l_index_finger_middle"/>
+    <child link="l_index_finger_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_index_finger_proximal_abd_cover_fixed" type="fixed">
+    <parent link="l_index_finger_proximal_abd"/>
+    <child link="l_index_finger_proximal_abd_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_index_palm_cover_fixed" type="fixed">
+    <parent link="l_index_finger_proximal"/>
+    <child link="l_index_palm_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_middle_finger_mcp_flex" type="revolute">
+    <parent link="l_wrist"/>
+    <child link="l_middle_finger_proximal"/>
+    <origin xyz="0.00334794 0.00800305 -0.0738437" rpy="0.0338900446 -0.0213930584 0.000731667769"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_middle_finger_mcp_abd" type="revolute">
+    <parent link="l_middle_finger_proximal"/>
+    <child link="l_middle_finger_proximal_abd"/>
+    <origin xyz="0 0.0012 -0.0145" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.698" upper="0.698" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_middle_finger_pip" type="revolute">
+    <parent link="l_middle_finger_proximal_abd"/>
+    <child link="l_middle_finger_middle"/>
+    <origin xyz="0 0 -0.0376" rpy="0 -0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="2.094" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_middle_finger_dip" type="revolute">
+    <parent link="l_middle_finger_middle"/>
+    <child link="l_middle_finger_distal"/>
+    <origin xyz="0 0 -0.0295" rpy="0 -0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_middle_finger_tip_fixed" type="fixed">
+    <parent link="l_middle_finger_distal"/>
+    <child link="l_middle_finger_tip"/>
+    <origin xyz="-3.35366e-05 -0.000137601 -0.0245946" rpy="-0.00565316304 -0 0"/>
+  </joint>
+  <joint name="l_middle_finger_middle_cover_fixed" type="fixed">
+    <parent link="l_middle_finger_middle"/>
+    <child link="l_middle_finger_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_middle_finger_proximal_abd_cover_fixed" type="fixed">
+    <parent link="l_middle_finger_proximal_abd"/>
+    <child link="l_middle_finger_proximal_abd_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_middle_palm_cover_fixed" type="fixed">
+    <parent link="l_middle_finger_proximal"/>
+    <child link="l_middle_palm_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_midpalm_cover_fixed" type="fixed">
+    <parent link="l_wrist"/>
+    <child link="l_midpalm_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_palm_index_cover_fixed" type="fixed">
+    <parent link="l_wrist"/>
+    <child link="l_palm_index_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_palm_middle_cover_fixed" type="fixed">
+    <parent link="l_wrist"/>
+    <child link="l_palm_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_palm_ring_cover_fixed" type="fixed">
+    <parent link="l_wrist"/>
+    <child link="l_palm_ring_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_pinky_mcp_flex" type="revolute">
+    <parent link="l_wrist"/>
+    <child link="l_pinky_proximal"/>
+    <origin xyz="-0.0355381 0.000433168 -0.0564763" rpy="0.0253689687 0.216723121 0.134998448"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_pinky_mcp_abd" type="revolute">
+    <parent link="l_pinky_proximal"/>
+    <child link="l_pinky_proximal_abd"/>
+    <origin xyz="0 0.0012 -0.0145" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.698" upper="0.698" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_pinky_pip" type="revolute">
+    <parent link="l_pinky_proximal_abd"/>
+    <child link="l_pinky_middle"/>
+    <origin xyz="0 0 -0.0336" rpy="0 -0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="2.094" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_pinky_dip" type="revolute">
+    <parent link="l_pinky_middle"/>
+    <child link="l_pinky_distal"/>
+    <origin xyz="0 0 -0.0275" rpy="0 -0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_pinky_tip_fixed" type="fixed">
+    <parent link="l_pinky_distal"/>
+    <child link="l_pinky_tip"/>
+    <origin xyz="-3.35366e-05 0.000495058 -0.02459" rpy="0.0200712863 -0 0"/>
+  </joint>
+  <joint name="l_pinky_middle_cover_fixed" type="fixed">
+    <parent link="l_pinky_middle"/>
+    <child link="l_pinky_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_pinky_proximal_abd_cover_fixed" type="fixed">
+    <parent link="l_pinky_proximal_abd"/>
+    <child link="l_pinky_proximal_abd_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_pinky_proximal_cover_fixed" type="fixed">
+    <parent link="l_pinky_proximal"/>
+    <child link="l_pinky_proximal_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_ring_finger_mcp_flex" type="revolute">
+    <parent link="l_wrist"/>
+    <child link="l_ring_finger_proximal"/>
+    <origin xyz="-0.0176131 0.00529263 -0.0660038" rpy="0.0144275587 0.109278567 0.068057198"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_ring_finger_mcp_abd" type="revolute">
+    <parent link="l_ring_finger_proximal"/>
+    <child link="l_ring_finger_proximal_abd"/>
+    <origin xyz="0 0.0012 -0.0145" rpy="0 -0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.698" upper="0.698" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_ring_finger_pip" type="revolute">
+    <parent link="l_ring_finger_proximal_abd"/>
+    <child link="l_ring_finger_middle"/>
+    <origin xyz="0 0 -0.0376" rpy="0 -0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="2.094" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_ring_finger_dip" type="revolute">
+    <parent link="l_ring_finger_middle"/>
+    <child link="l_ring_finger_distal"/>
+    <origin xyz="0 0 -0.0295" rpy="0 -0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_ring_finger_tip_fixed" type="fixed">
+    <parent link="l_ring_finger_distal"/>
+    <child link="l_ring_finger_tip"/>
+    <origin xyz="-3.35366e-05 -0.000137601 -0.0245946" rpy="-0.00565316304 -0 0"/>
+  </joint>
+  <joint name="l_ring_finger_middle_cover_fixed" type="fixed">
+    <parent link="l_ring_finger_middle"/>
+    <child link="l_ring_finger_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_ring_finger_proximal_abd_cover_fixed" type="fixed">
+    <parent link="l_ring_finger_proximal_abd"/>
+    <child link="l_ring_finger_proximal_abd_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_ring_palm_cover_fixed" type="fixed">
+    <parent link="l_ring_finger_proximal"/>
+    <child link="l_ring_palm_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_thenar_cover_fixed" type="fixed">
+    <parent link="l_wrist"/>
+    <child link="l_thenar_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_thumb_cmc_flex" type="revolute">
+    <parent link="l_wrist"/>
+    <child link="l_thumb_proximal"/>
+    <origin xyz="0.0177342 -0.00843768 -0.015889" rpy="1.72071841 -1.04500945 -2.04334027"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.187" upper="1.291" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_thumb_cmc_abd" type="revolute">
+    <parent link="l_thumb_proximal"/>
+    <child link="l_thumb_proximal_abd"/>
+    <origin xyz="0.000247878 0.000536583 -0.0147535" rpy="-0.205291546 0.700508171 -0.0252375517"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.484" upper="0.698" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_thumb_mcp" type="revolute">
+    <parent link="l_thumb_proximal_abd"/>
+    <child link="l_thumb_middle"/>
+    <origin xyz="-4.20091e-05 2.67627e-05 -0.0324956" rpy="1.62901165e-09 0.0872664633 -0.567231966"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_thumb_ip" type="revolute">
+    <parent link="l_thumb_middle"/>
+    <child link="l_thumb_distal"/>
+    <origin xyz="5e-05 0 -0.035" rpy="0 -0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.047" upper="1.57" effort="100" velocity="10"/>
+  </joint>
+  <joint name="l_thumb_tip_fixed" type="fixed">
+    <parent link="l_thumb_distal"/>
+    <child link="l_thumb_tip"/>
+    <origin xyz="0.000441886 0.00147203 -0.0298672" rpy="0.0490868604 -0 0"/>
+  </joint>
+  <joint name="l_thumb_middle_cover_fixed" type="fixed">
+    <parent link="l_thumb_middle"/>
+    <child link="l_thumb_middle_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_thumb_palm_cover_fixed" type="fixed">
+    <parent link="l_thumb_proximal"/>
+    <child link="l_thumb_palm_cover"/>
+    <origin xyz="0 0 0" rpy="0 -0 0"/>
+  </joint>
+  <joint name="l_wrist_imu_frame_fixed" type="fixed">
+    <parent link="l_wrist"/>
+    <child link="l_wrist_imu_frame"/>
+    <origin xyz="-0.0128367 0.00768247 -0.0309845" rpy="-2.06985158 -1.51541548 -2.35388369"/>
+  </joint>
+</robot>

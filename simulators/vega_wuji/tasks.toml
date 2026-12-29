@@ -1,0 +1,11 @@
+# Desk manipulation on spectral38 scenes (OakInk2 clips retargeted to the Vega 1U + Wuji Hand 2.1). Seeds 0-99
+# are the development split, seeds 1000-1099 the unseen evaluation split (kinex_sim_vega_wuji.worlds).
+tasks = [
+  { id = "vega_wuji/press-button", robot = "vega_wuji/vega", native_task = "press_button", suite = "desk" },
+  { id = "vega_wuji/shake-container", robot = "vega_wuji/vega", native_task = "shake_container", suite = "desk" },
+  { id = "vega_wuji/cap-uncap", robot = "vega_wuji/vega", native_task = "cap_uncap", suite = "desk" },
+  { id = "vega_wuji/push-drawer", robot = "vega_wuji/vega", native_task = "push_drawer", suite = "desk" },
+  { id = "vega_wuji/close-laptop", robot = "vega_wuji/vega", native_task = "close_laptop", suite = "desk" },
+  { id = "vega_wuji/place-inside", robot = "vega_wuji/vega", native_task = "place_inside", suite = "desk" },
+  { id = "vega_wuji/bimanual-rearrange", robot = "vega_wuji/vega", native_task = "bimanual_rearrange", suite = "bimanual" },
+]

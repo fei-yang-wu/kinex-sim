@@ -1,0 +1,22 @@
+name = "vega_wuji"
+# Operator-supplied, read in place: the spectral38 input bundle (Vega 1U + two Wuji Hand 2.1 assets, the
+# scene USDs and the packed reference bank), the arm safety field and the V6 checkpoint, copied from
+# MEL07876D into kinex-sim/.cache/vega_wuji. assets.py checks them.
+source_mode = "local"
+install = []
+python_path = "simulators/vega_wuji"
+asset_preparer = "kinex_sim_vega_wuji.assets:prepare"
+asset_checker = "kinex_sim_vega_wuji.assets:check_task"
+default_task = "vega_wuji/press-button"
+ros_package = "kinex_sim_vega_wuji"
+task_catalog = "tasks.toml"
+# The world node runs in the halo ROS environment. The native backend (Newton 1.8 with MuJoCo-Warp, ovrtx 0.6,
+# Isaac Lab 3.0) runs in ImitationLab's Isaac Lab interpreter: kinex_sim_vega_wuji.backend.VegaWujiWorker
+# passes it to the worker protocol, so this manifest names no native_environment.
+environment = "halo"
+
+# The backend's device inventory; catalog rigs must declare exactly these devices.
+[devices]
+vega = "joint"
+camera_head = "rgbd"
+camera_chest = "rgbd"

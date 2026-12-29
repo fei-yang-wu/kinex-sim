@@ -1,0 +1,136 @@
+name: vega
+runtime:
+  domain_id: 0
+  nodes: []
+  ready_timeout_s: 30
+operations:
+  joint_state:
+    description: Measured joint positions and velocities in URDF units, stamped at acquisition.
+    transport: topic
+    direction: output
+    endpoint: /vega/joint_state
+    type: sensor_msgs/msg/JointState
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: transient_local
+    timeout_s: 10
+  stop:
+    description: Preempt the running skill at once and hold the measured joint positions (gravity compensated).
+    transport: service
+    direction: input
+    endpoint: /vega/stop
+    type: std_srvs/srv/Trigger
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 10
+  robot_state:
+    description: 'Send {} for the robot''s own signals: joint positions, velocities and targets of the 54 joints, phase, optical camera poses from forward kinematics and the Wuji tactile packet: normal
+      force in N per hand link, [2, 16] (left, right; palm then thumb, index, middle, ring, little x proximal, middle, distal). Normal force only, against any surface: no shear, no friction ratio, no collider
+      or object identity, no object pose. World positions in m, orientations xyzw.'
+    transport: service
+    direction: input
+    endpoint: /vega/robot_state
+    type: custom_interfaces/srv/Json
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 10
+  execute_skill:
+    description: 'Send {"skill": "<task skill>"} (press_button, shake_container, cap_uncap, push_drawer, close_laptop, place_inside or bimanual_rearrange, from world initialization) to run the whole task
+      closed loop from head depth, joint encoders and tactile feedback, or a primitive: {"skill": "look"}, {"skill": "home"}, {"skill": "reach_pose", "side": "left"|"right", "xyz": [x, y, z], "xyzw": [x,
+      y, z, w]}, {"skill": "pre_grasp", "sides": [..]}, {"skill": "tactile_close", "sides": [..]}, {"skill": "press_until_click", "side": s, "direction": [x, y, z]}, {"skill": "hold", "seconds": s}. World
+      metres. Wait for the result on world/wait.'
+    transport: action
+    direction: input
+    endpoint: /vega/execute_skill
+    type: custom_interfaces/action/Json
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 120
+loaded: true
+meta:
+  created_at: '2026-12-15T00:00:00Z'
+  updated_at: '2026-12-15T00:00:00Z'
+type: joint
+description: Dexmate Vega 1U upper body with two Wuji Hand 2.1 (54 DoF) on NVIDIA Newton MuJoCo-Warp, fixed base, gravity compensated.
+source: introspected
+calibrated_at: null
+method: introspection
+model:
+  format: urdf
+  path: vega.urdf
+  base_link: base_link
+  tip_links:
+  - l_midpalm_cover
+  - r_midpalm_cover
+limits: native
+home:
+  L_arm_j1: 2.067328214645
+  L_arm_j2: 0.407585740089
+  L_arm_j3: -0.819313824177
+  L_arm_j4: -1.875481963158
+  L_arm_j5: -0.158515661955
+  L_arm_j6: -0.452720999718
+  L_arm_j7: -0.143884539604
+  l_thumb_cmc_flex: 0.600000023842
+  l_thumb_cmc_abd: -0.40000000596
+  l_thumb_mcp: 0.300000011921
+  l_thumb_ip: 0.300000011921
+  l_index_finger_mcp_flex: 0.5
+  l_index_finger_mcp_abd: 0.0
+  l_index_finger_pip: 0.600000023842
+  l_index_finger_dip: 0.40000000596
+  l_middle_finger_mcp_flex: 0.5
+  l_middle_finger_mcp_abd: 0.0
+  l_middle_finger_pip: 0.600000023842
+  l_middle_finger_dip: 0.40000000596
+  l_ring_finger_mcp_flex: 0.5
+  l_ring_finger_mcp_abd: 0.0
+  l_ring_finger_pip: 0.600000023842
+  l_ring_finger_dip: 0.40000000596
+  l_pinky_mcp_flex: 0.5
+  l_pinky_mcp_abd: 0.0
+  l_pinky_pip: 0.600000023842
+  l_pinky_dip: 0.40000000596
+  R_arm_j1: -1.743365764618
+  R_arm_j2: -0.822154164314
+  R_arm_j3: -0.412914484739
+  R_arm_j4: -2.501998186111
+  R_arm_j5: -0.775969386101
+  R_arm_j6: -0.314951956272
+  R_arm_j7: -0.142061918974
+  r_thumb_cmc_flex: 0.600000023842
+  r_thumb_cmc_abd: -0.40000000596
+  r_thumb_mcp: 0.300000011921
+  r_thumb_ip: 0.300000011921
+  r_index_finger_mcp_flex: 0.5
+  r_index_finger_mcp_abd: 0.0
+  r_index_finger_pip: 0.600000023842
+  r_index_finger_dip: 0.40000000596
+  r_middle_finger_mcp_flex: 0.5
+  r_middle_finger_mcp_abd: 0.0
+  r_middle_finger_pip: 0.600000023842
+  r_middle_finger_dip: 0.40000000596
+  r_ring_finger_mcp_flex: 0.5
+  r_ring_finger_mcp_abd: 0.0
+  r_ring_finger_pip: 0.600000023842
+  r_ring_finger_dip: 0.40000000596
+  r_pinky_mcp_flex: 0.5
+  r_pinky_mcp_abd: 0.0
+  r_pinky_pip: 0.600000023842
+  r_pinky_dip: 0.40000000596
+stop:
+  behavior: hold
+  affected_devices:
+  - vega
+frames:
+  base:
+    parent: null
+    translation_m: null
+    rotation_xyzw: null
