@@ -405,19 +405,46 @@ class Episode:
     def evaluation_contacts(self):
         """SIMULATION-ONLY: (Newton body a, Newton body b, normal force N) of live contacts, for the judge."""
         import mujoco
-        import mujoco_warp as mjw
-        m, d = self.solver.mj_model, self.solver.mj_data
-        if not self.cpu_solver:
-            mjw.get_data_into(d, m, self.solver.mjw_data)
         g2s = self.solver.mjc_geom_to_newton_shape
         g2s = (g2s.numpy() if hasattr(g2s, "numpy") else np.asarray(g2s))[0]
         shape_body = self.model.shape_body.numpy()
-        out, buf = [], np.zeros(6)
-        for i in range(d.ncon):
-            c = d.contact[i]
-            mujoco.mj_contactForce(m, d, i, buf)
-            a, b = (int(g2s[g]) for g in c.geom)
-            ba = int(shape_body[a]) if a >= 0 else -1
-            bb = int(shape_body[b]) if b >= 0 else -1
-            out.append((ba, bb, float(buf[0])))
+        out = []
+        if self.cpu_solver:
+            m, d = self.solver.mj_model, self.solver.mj_data
+            buf = np.zeros(6)
+            for i in range(d.ncon):
+                c = d.contact[i]
+                mujoco.mj_contactForce(m, d, i, buf)
+                a, b = (int(g2s[g]) for g in c.geom)
+                ba = int(shape_body[a]) if a >= 0 else -1
+                bb = int(shape_body[b]) if b >= 0 else -1
+                out.append((ba, bb, float(buf[0])))
+        else:
+            import mujoco_warp as mjw
+            md = self.solver.mjw_data
+            nacon = min(int(md.nacon.numpy()[0]), md.naconmax)
+            if nacon > 0:
+                wid = md.contact.worldid.numpy()[:nacon]
+                ctype = md.contact.type.numpy()[:nacon]
+                ct = getattr(mjw, "ContactType", None) or __import__(
+                    "mujoco_warp._src.types", fromlist=["ContactType"]).ContactType
+                mask = (wid == 0) & ((ctype & (ct.CONSTRAINT | ct.PASSIVE)) != 0)
+                if np.any(mask):
+                    geoms = md.contact.geom.numpy()[:nacon][mask]
+                    dims = md.contact.dim.numpy()[:nacon][mask]
+                    addrs = md.contact.efc_address.numpy()[:nacon][mask]
+                    efc_f = md.efc.force.numpy()[0]
+                    pyramidal = (self.solver.mj_model.opt.cone == mujoco.mjtCone.mjCONE_PYRAMIDAL)
+                    for g, dim, addr in zip(geoms, dims, addrs):
+                        a0 = int(addr[0])
+                        if a0 < 0:
+                            fn = 0.0
+                        elif pyramidal and dim > 1:
+                            fn = float(efc_f[addr[:2 * (int(dim) - 1)]].sum())
+                        else:
+                            fn = float(efc_f[a0])
+                        a, b = (int(g2s[int(x)]) for x in g)
+                        ba = int(shape_body[a]) if a >= 0 else -1
+                        bb = int(shape_body[b]) if b >= 0 else -1
+                        out.append((ba, bb, fn))
         return out

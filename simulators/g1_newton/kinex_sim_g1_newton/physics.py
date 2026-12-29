@@ -471,18 +471,44 @@ class Episode:
         """Converted-model contacts of the last substep: [(body1, body2, force_n, world point)]."""
         if getattr(self, "_contact_step", -1) == self.steps:
             return self._contact_cache
+        out = []
         if self.cpu_solver:
             m, d = self.solver.mj_model, self.solver.mj_data
+            buf = np.zeros(6)
+            for i in range(d.ncon):
+                c = d.contact[i]
+                mj.mj_contactForce(m, d, i, buf)
+                g1, g2 = c.geom          # MuJoCo-Warp fills `geom`; the legacy geom1/geom2 stay zero
+                out.append((self._geom_body[g1], self._geom_body[g2], float(buf[0]), c.pos.copy()))
         else:
+            # Read active contacts and normal constraint forces directly from MuJoCo-Warp device arrays.
+            # Avoids mjw.get_data_into(), which copies ~60 unrelated arrays and hits an island-remap
+            # IndexError in mujoco_warp 4.1.0 when constraint counts shrink across steps.
             import mujoco_warp as mjw
-            m, d = self.mj_conv, self.mj_conv_data
-            mjw.get_data_into(d, m, self.solver.mjw_data)
-        out, buf = [], np.zeros(6)
-        for i in range(d.ncon):
-            c = d.contact[i]
-            mj.mj_contactForce(m, d, i, buf)
-            g1, g2 = c.geom          # MuJoCo-Warp fills `geom`; the legacy geom1/geom2 stay zero
-            out.append((self._geom_body[g1], self._geom_body[g2], float(buf[0]), c.pos.copy()))
+            md = self.solver.mjw_data
+            nacon = min(int(md.nacon.numpy()[0]), md.naconmax)
+            if nacon > 0:
+                wid = md.contact.worldid.numpy()[:nacon]
+                ctype = md.contact.type.numpy()[:nacon]
+                ct = getattr(mjw, "ContactType", None) or __import__(
+                    "mujoco_warp._src.types", fromlist=["ContactType"]).ContactType
+                mask = (wid == 0) & ((ctype & (ct.CONSTRAINT | ct.PASSIVE)) != 0)
+                if np.any(mask):
+                    geoms = md.contact.geom.numpy()[:nacon][mask]
+                    poss = md.contact.pos.numpy()[:nacon][mask]
+                    dims = md.contact.dim.numpy()[:nacon][mask]
+                    addrs = md.contact.efc_address.numpy()[:nacon][mask]
+                    efc_f = md.efc.force.numpy()[0]
+                    pyramidal = (self.mj_conv.opt.cone == mj.mjtCone.mjCONE_PYRAMIDAL)
+                    for (g1, g2), pos, dim, addr in zip(geoms, poss, dims, addrs):
+                        a0 = int(addr[0])
+                        if a0 < 0:
+                            fn = 0.0
+                        elif pyramidal and dim > 1:
+                            fn = float(efc_f[addr[:2 * (int(dim) - 1)]].sum())
+                        else:
+                            fn = float(efc_f[a0])
+                        out.append((self._geom_body[int(g1)], self._geom_body[int(g2)], fn, np.asarray(pos, dtype=float).copy()))
         self._contact_cache, self._contact_step = out, self.steps
         return out
 
