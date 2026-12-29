@@ -1,0 +1,21 @@
+name = "g1_newton"
+# Operator-supplied, read in place: the G1 body and frozen final_rate03 tracker of HALO's campaign, SIMPLE's
+# Inspire hand model and the G1 + Inspire USD. assets.py checks the tracker digests.
+source_mode = "local"
+install = []
+python_path = "simulators/g1_newton"
+asset_preparer = "kinex_sim_g1_newton.assets:prepare"
+asset_checker = "kinex_sim_g1_newton.assets:check_task"
+default_task = "g1_newton/pick-place-local"
+ros_package = "kinex_sim_g1_newton"
+task_catalog = "tasks.toml"
+# The world node runs in the halo ROS environment. The native backend (Newton 1.8 with MuJoCo-Warp, ovrtx 0.6,
+# Isaac Lab 3.0) runs in ImitationLab's Isaac Lab interpreter: kinex_sim_g1_newton.worker passes it to the
+# worker protocol, so this manifest names no native_environment.
+environment = "halo"
+
+# The backend's device inventory; catalog rigs must declare exactly these devices.
+[devices]
+g1 = "joint"
+camera_head = "rgbd"
+camera_chest = "rgbd"

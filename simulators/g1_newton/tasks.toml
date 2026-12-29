@@ -1,0 +1,18 @@
+# Procedural worlds: seeds 0-99 are the development split, seeds 1000-1099 the unseen evaluation split
+# (kinex_sim_g1_newton.procedural.SPLITS). Wave 2 generators: kinex_sim_g1_newton.worlds.
+tasks = [
+  { id = "g1_newton/pick-place-local", robot = "g1_newton/g1", native_task = "pick_place_local", suite = "wave1" },
+  { id = "g1_newton/locomanip-room-transfer", robot = "g1_newton/g1", native_task = "locomanip_room_transfer", suite = "wave1" },
+  { id = "g1_newton/locomanip-multi-table", robot = "g1_newton/g1", native_task = "locomanip_multi_table", suite = "locomanip" },
+  { id = "g1_newton/locomanip-clutter-pick", robot = "g1_newton/g1", native_task = "locomanip_clutter_pick", suite = "locomanip" },
+  { id = "g1_newton/locomanip-bimanual-box", robot = "g1_newton/g1", native_task = "locomanip_bimanual_box", suite = "locomanip" },
+  { id = "g1_newton/locomanip-bimanual-inspire", robot = "g1_newton/g1", native_task = "locomanip_bimanual_inspire", suite = "locomanip" },
+  { id = "g1_newton/locomanip-shelf-height", robot = "g1_newton/g1", native_task = "locomanip_shelf_height", suite = "locomanip" },
+  { id = "g1_newton/visnav-obstacle-slalom", robot = "g1_newton/g1", native_task = "visnav_obstacle_slalom", suite = "visnav" },
+  { id = "g1_newton/visnav-search-and-fetch", robot = "g1_newton/g1", native_task = "visnav_search_and_fetch", suite = "visnav" },
+  { id = "g1_newton/visnav-doorway-fetch", robot = "g1_newton/g1", native_task = "visnav_doorway_fetch", suite = "visnav" },
+  { id = "g1_newton/async-moving-target", robot = "g1_newton/g1", native_task = "async_moving_target", suite = "async" },
+  { id = "g1_newton/async-dynamic-obstacle", robot = "g1_newton/g1", native_task = "async_dynamic_obstacle", suite = "async" },
+  { id = "g1_newton/push-button-then-fetch", robot = "g1_newton/g1", native_task = "push_button_then_fetch", suite = "contact" },
+  { id = "g1_newton/drawer-open-pick", robot = "g1_newton/g1", native_task = "drawer_open_pick", suite = "contact" },
+]
