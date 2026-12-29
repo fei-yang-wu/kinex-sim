@@ -1,0 +1,17 @@
+tasks = [
+  { id = "halo/door", robot = "halo/g1", native_task = "door", suite = "single" },
+  { id = "halo/sit", robot = "halo/g1", native_task = "sit", suite = "single" },
+  { id = "halo/push", robot = "halo/g1", native_task = "push", suite = "single" },
+  { id = "halo/crouch", robot = "halo/g1", native_task = "crouch", suite = "single" },
+  { id = "halo/crawl", robot = "halo/g1", native_task = "crawl", suite = "single" },
+  { id = "halo/go-to", robot = "halo/g1", native_task = "goto", suite = "single" },
+  { id = "halo/door-goto", robot = "halo/g1", native_task = "door_goto", suite = "chains" },
+  { id = "halo/crouch-sit", robot = "halo/g1", native_task = "crouch_sit", suite = "chains" },
+  { id = "halo/crouch-goto-push", robot = "halo/g1", native_task = "crouch_goto_push", suite = "chains" },
+  { id = "halo/pick-place-local", robot = "halo/g1", native_task = "pick_place_local", suite = "locomanip" },
+  { id = "halo/pick-place-box", robot = "halo/g1", native_task = "pick_place_box", suite = "locomanip" },
+  { id = "halo/door-pick-place", robot = "halo/g1", native_task = "door_pick_place", suite = "locomanip" },
+  { id = "halo/dex-pick-place", robot = "halo/g1", native_task = "dex_pick_place", suite = "dexterous" },
+  { id = "halo/dex-locomanip", robot = "halo/g1", native_task = "dex_locomanip", suite = "dexterous" },
+  { id = "halo/door-dex-pick-place", robot = "halo/g1", native_task = "door_dex_pick_place", suite = "dexterous" },
+]

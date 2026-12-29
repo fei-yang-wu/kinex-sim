@@ -125,6 +125,7 @@ with the simulator.
 | `robocasa/robocasa-panda-omron` | `base` (Omron, locomotion), `torso` (lift), `arm` (Panda, `robot0_joint1..7`; joint targets, `gripper/tcp` move goals with `--config goals`, or HexaShell's goals with `--config hexashell`), `gripper` taking its integrated command (grasp and release goals with `--config goals`), RGB-D `camera_left`, `camera_right`, `camera_wrist` | 365 |
 | `behavior/behavior-r1pro` | `base` (holonomic, locomotion), `torso` (`torso_joint1..4`), `left_arm`, `right_arm` (`<side>_arm_joint1..7`), smooth grippers, RGB-D `head_camera` (720²), `left_camera`, `right_camera` (480²) | 100 |
 | `handson/handson-rokae-wuji` | `right_arm`, `left_arm` (ROKAE AR5, `joint1..7_<side>`, tip `palm`), `right_hand`, `left_hand` (Wuji, `<side>_finger1..5_joint1..4`), RGB `head_camera` (854×480), `left_camera`, `right_camera` (848×480, on the palms) | 66 |
+| `halo/g1` | [HALO](halo.md) floating-pelvis G1, 29 joints, `robot_state`, `scene_state`, `execute_skill` and `stop` | 15 |
 | `bidex/bidex-fr3v2-sharpa-tabletop`, `bidex/bidex-fr3v2-sharpa-dexjoco` | `right_arm`, `left_arm` (Franka FR3v2, `<side>_fr3v2_joint1..7`), `right_hand`, `left_hand` (Sharpa Wave, 22 joints), RGB-D `head_camera`, `left_camera`, `right_camera` (480×360, on the flanges); the two differ in the base pose | 152, 40 |
 | `bidex/bidex-astribot-s1-sharpa` | `right_arm`, `left_arm` (Astribot S1, `astribot_arm_<side>_joint_1..7`), `right_hand`, `left_hand` (Sharpa Wave, 22 joints), RGB-D `head_camera` (in the head), `left_camera`, `right_camera` (480×360, on the flanges) | 20 |
 
@@ -188,7 +189,7 @@ configuration its simulator declares and check the device kinds against the mani
 
 ## Episodes and judging
 
-Task instructions and judging are not device operations or ROS topics. The agent's objective
+Task instructions stay off the graph. [HALO](halo.md) additionally exposes its verdict as a Json service on `/world/judge`. The agent's objective
 is the episode's task description; the operator reads native outcomes with
 `kinex-sim judge RUN_ID --json`.
 
@@ -234,8 +235,8 @@ Detailed instruction:
 under its own name, such as RoboDojo's `detailed_instruction`. Each simulator's page says where
 its instruction comes from: the backend states it as `description` after its reset.
 
-A run is one episode; the world offers no reset, so starting over is the operator's:
-stop the run and launch another. An episode ending at a step limit, a failed simulator
+Normally a run is one episode. Stop it and launch another to start over.
+HALO also accepts `/world/reset` while idle and ends each episode on program completion or a fall. An episode ending at a step limit, a failed simulator
 step or, with `--early-stop`, where the simulator's evaluator ends it (a success, or a
 task failure with its cause) pauses physics, and wait replies from then on say which.
 The graph remains available for images and clock; new commands are rejected. The

@@ -1,7 +1,7 @@
 # Design and usage
 
 Kinex-Sim exposes public robotics simulators, currently ABC, LIBERO, RoboTwin,
-RoboDojo, RoboCasa, BEHAVIOR, HandsOn and BiDex-100, as managed ROS 2 graphs. It uses native ROS topics and
+RoboDojo, RoboCasa, BEHAVIOR, HandsOn, BiDex-100 and the local [HALO bedroom](halo.md), as managed ROS 2 graphs. It uses native ROS topics and
 services, with no HTTP or WebSocket bridge. The command-line environment stays
 separate from simulator environments.
 
@@ -124,9 +124,8 @@ stepped run has a budget; a realtime run replies NaN for both. A wait rounds up 
 native control steps, a millionth of a step counting as none, so a wait computed from the
 world's own time is due on its step; a wait of no seconds is immediate, an observation barrier;
 negative or NaN seconds fail. Waits are sequential: a wait requested while another is pending is
-rejected, and `world/stop` (`std_srvs/srv/Trigger`) cancels the pending one. A run
-is one episode, of the task, seed and scene options it was launched with. There is no reset: to
-start over, stop the run and launch another. A stepped run's step limit is its task's
+rejected, and `world/stop` (`std_srvs/srv/Trigger`) cancels the pending one. A run fixes the task, seed and scene options. To start over, stop the run and launch another.
+[HALO](halo.md) also supports an idle reset of the same task and seed. A stepped run's step limit is its task's
 `max_steps` in the simulator's task catalog (`simulators/<sim>/tasks.toml`), upstream's
 evaluation horizon, which `kinex-sim tasks list --json` lists before any launch; a task whose
 upstream has none, such as ABC's, has no limit. A realtime run has no step limit: world time
@@ -154,7 +153,7 @@ assert result.success, result.message
 
 The ROS graph inventory remains fixed during a run. Native evaluator results are
 available to the operator through `kinex-sim judge RUN_ID`; task instructions and
-evaluator state are not published. The run log states the episode's task description, the
+evaluator state normally stay off the graph. HALO also serves its verdict on `/world/judge`. The run log states the episode's task description, the
 instructions upstream's evaluator gives its policy, and `kinex-sim describe --domain-id N`
 prints it for the live run on that domain (see [Task description](devices.md#task-description)).
 
@@ -262,7 +261,8 @@ treating a recording as complete. `kinex-sim describe` states a run's recording 
 
 ## Sources, caches and extension
 
-Simulator manifests declare source URL and immutable commit. Preparation clones
+The local `source_mode = "local"` used by HALO delegates in-place validation to the adapter.
+For downloaded sources, manifests declare a source URL and immutable commit. Preparation clones
 into `third_party/` without requiring a parent Git repository, and refuses sources
 with tracked changes. It exports the pinned tree and applies ordered patches in
 `.runtime/`. Source or patch fingerprint changes require removing that simulator's
@@ -321,6 +321,7 @@ pixi run --frozen -e robodojo-native smoke && pixi run --frozen -e robodojo test
 pixi run --frozen -e robocasa smoke && pixi run --frozen -e robocasa test-ros
 pixi run --frozen -e behavior-native smoke && pixi run --frozen -e behavior test-ros
 pixi run --frozen -e handson-native smoke && pixi run --frozen -e handson test-ros
+pixi run --frozen -e halo smoke && pixi run --frozen -e halo test-ros
 pixi run --frozen -e bidex smoke && pixi run --frozen -e bidex test-ros
 pixi run --frozen -e abc python -m pytest -q tests/integration
 kinex-sim demo abc
@@ -332,6 +333,7 @@ kinex-sim demo robocasa
 kinex-sim demo robocasa --config goals
 kinex-sim demo behavior --timeout 1800
 kinex-sim demo handson --timeout 1800
+kinex-sim demo halo
 kinex-sim demo bidex
 ```
 
@@ -346,7 +348,7 @@ ABC, LIBERO, RoboTwin, RoboCasa and BiDex-100, and RoboDojo, BEHAVIOR and HandsO
 Integration checks exercise actual CLI runs, two domains, failure
 cleanup, foreground/detached shutdown and MP4/MCAP recording. Skipped checks are
 not validation evidence. See [ABC](abc.md), [LIBERO](libero.md), [RoboTwin](robotwin.md),
-[RoboDojo](robodojo.md), [RoboCasa](robocasa.md), [BEHAVIOR](behavior.md), [HandsOn](handson.md) and [BiDex-100](bidex.md)
+[RoboDojo](robodojo.md), [RoboCasa](robocasa.md), [BEHAVIOR](behavior.md), [HandsOn](handson.md), [HALO](halo.md) and [BiDex-100](bidex.md)
 for device maps.
 
 ## Releases

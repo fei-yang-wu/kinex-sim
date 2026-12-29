@@ -1,0 +1,115 @@
+name: g1
+runtime:
+  domain_id: 0
+  nodes: []
+  ready_timeout_s: 30
+operations:
+  joint_state:
+    description: Measured joint positions and velocities in URDF units, stamped at acquisition.
+    transport: topic
+    direction: output
+    endpoint: /g1/joint_state
+    type: sensor_msgs/msg/JointState
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: transient_local
+    timeout_s: 10
+  stop:
+    description: Cancel the skill and blend into standing hold.
+    transport: service
+    direction: input
+    endpoint: /g1/stop
+    type: std_srvs/srv/Trigger
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 10
+  robot_state:
+    description: Send {} for pelvis pose, joint positions and velocities, phase, optical camera poses and contact forces. World positions in m, orientations xyzw, forces in N.
+    transport: service
+    direction: input
+    endpoint: /g1/robot_state
+    type: custom_interfaces/srv/Json
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 10
+  scene_state:
+    description: Send {} for skill, object layout, poses and contact peaks. World positions in m, orientations xyzw, forces in N.
+    transport: service
+    direction: input
+    endpoint: /g1/scene_state
+    type: custom_interfaces/srv/Json
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 10
+  execute_skill:
+    description: 'Send {"skill": "<skill from scene_state>"} to perform the task or chain. For individual stages send subtask and optional finish. pick_box accepts box_xyz and place_box accepts target_xyz and local. Use world metres. Wait for the result on world/wait.'
+    transport: action
+    direction: input
+    endpoint: /g1/execute_skill
+    type: custom_interfaces/action/Json
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 120
+loaded: true
+meta:
+  created_at: '2026-10-24T00:00:00Z'
+  updated_at: '2026-10-24T00:00:00Z'
+type: joint
+description: Unitree G1 with a floating pelvis and whole-body skills.
+source: introspected
+calibrated_at: null
+method: introspection
+model:
+  format: urdf
+  path: g1.urdf
+  base_link: base_link
+  tip_links: []
+limits: native
+home:
+  left_hip_pitch_joint: 0.151337876916
+  left_hip_roll_joint: 0.119883313775
+  left_hip_yaw_joint: 0.159054383636
+  left_knee_joint: 0.124739326537
+  left_ankle_pitch_joint: -0.263539135456
+  left_ankle_roll_joint: -0.133907660842
+  right_hip_pitch_joint: 0.150554716587
+  right_hip_roll_joint: -0.11518920213
+  right_hip_yaw_joint: -0.355839520693
+  right_knee_joint: 0.119661927223
+  right_ankle_pitch_joint: -0.1774815768
+  right_ankle_roll_joint: 0.141629964113
+  waist_yaw_joint: -0.017285235226
+  waist_roll_joint: -0.00061060593
+  waist_pitch_joint: 0.154170364141
+  left_shoulder_pitch_joint: 0.04135672003
+  left_shoulder_roll_joint: 0.178024187684
+  left_shoulder_yaw_joint: -0.388428598642
+  left_elbow_joint: 1.13783967495
+  left_wrist_roll_joint: 0.014514708892
+  left_wrist_pitch_joint: 0.065458573401
+  left_wrist_yaw_joint: 0.296221792698
+  right_shoulder_pitch_joint: -0.022016767412
+  right_shoulder_roll_joint: -0.109374277294
+  right_shoulder_yaw_joint: 0.208670511842
+  right_elbow_joint: 1.202830553055
+  right_wrist_roll_joint: -0.158990800381
+  right_wrist_pitch_joint: 0.021908368915
+  right_wrist_yaw_joint: -0.117458075285
+stop:
+  behavior: hold
+  affected_devices:
+  - g1
+frames:
+  base:
+    parent: null
+    translation_m: null
+    rotation_xyzw: null

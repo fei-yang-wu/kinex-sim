@@ -1,0 +1,17 @@
+name = "halo"
+# Operator-supplied, read in place. assets.py checks the campaign and frozen model digests.
+source_mode = "local"
+source_revision = "99ea1ea665f146b9c8b5db68783dc7c1de16bb97"
+install = []
+python_path = "simulators/halo"
+asset_preparer = "kinex_sim_halo.assets:prepare"
+asset_checker = "kinex_sim_halo.assets:check_task"
+default_task = "halo/door"
+ros_package = "kinex_sim_halo"
+environment = "halo"
+task_catalog = "tasks.toml"
+
+[devices]
+g1 = "joint"
+camera_head = "rgbd"
+camera_chest = "rgbd"

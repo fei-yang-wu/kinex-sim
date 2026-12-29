@@ -104,6 +104,12 @@ def test_every_rig_exports_loaded_profiles_on_kinex_sim_endpoints(tmp_path, iden
         assert profile["name"] == name and profile["loaded"] is True  # Kinex activates them when it starts
         assert profile["runtime"]["domain_id"] == 83
         operations = OPERATIONS.get(profile["type"])
+        if identifier == "halo/g1" and name == "g1":
+            operations = {**operations, "joint_target": None, "execute_skill": JSON,
+                          "robot_state": "custom_interfaces/srv/Json", "scene_state": "custom_interfaces/srv/Json"}
+        if (identifier, name) in (("g1_newton/g1", "g1"), ("vega_wuji/vega", "vega")):
+            operations = {**operations, "joint_target": None, "execute_skill": JSON,
+                          "robot_state": "custom_interfaces/srv/Json"}
         if "pose_state" in profile["operations"]:
             assert profile["type"] == "joint" and len(profile["model"]["tip_links"]) == 1
             operations = next(kind for key, kind in (("move", MOVE), ("pose_target", POSE), ("pose_state", TIP))
@@ -128,6 +134,13 @@ def test_every_rig_exports_loaded_profiles_on_kinex_sim_endpoints(tmp_path, iden
             operations = {**operations, **GEOMETRY}
         expected = WORLD if name == "world" else {
             op: (f"/{name}/{op}", kind) for op, kind in operations.items()}
+        if identifier == "halo/g1" and name == "world":
+            expected = {**WORLD, "reset": ("/world/reset", "std_srvs/srv/Trigger"),
+                        "judge": ("/world/judge", "custom_interfaces/srv/Json")}
+        if identifier in ("g1_newton/g1", "vega_wuji/vega") and name == "world":
+            expected = {**WORLD, "reset": ("/world/reset", "std_srvs/srv/Trigger"),
+                        "judge": ("/world/judge", "custom_interfaces/srv/Json"),
+                        "scene_eval_metrics": ("/world/scene_eval_metrics", "custom_interfaces/srv/Json")}
         assert {op: (spec["endpoint"], spec["type"]) for op, spec in profile["operations"].items()} == expected
         assert all(isinstance(op["description"], str) and op["description"]
                    for op in profile["operations"].values())
@@ -327,6 +340,14 @@ def test_every_world_serves_the_operations_the_rig_builders_declare():
     assert len(worlds) >= 10
     for path in worlds:
         operations = yaml.safe_load(path.read_text())["operations"]
+        sim_root = path.relative_to(PROJECT / "catalog/robots").parts[0]
+        if sim_root == "halo":
+            assert operations.pop("reset")["endpoint"] == "/world/reset"
+            assert operations.pop("judge")["endpoint"] == "/world/judge"
+        elif sim_root in ("g1_newton", "vega_wuji"):
+            assert operations.pop("reset")["endpoint"] == "/world/reset"
+            assert operations.pop("judge")["endpoint"] == "/world/judge"
+            assert operations.pop("scene_eval_metrics")["endpoint"] == "/world/scene_eval_metrics"
         assert operations == rigs.world("")["operations"], path
         assert list(operations) == ["now", "wait", "stop"]
 

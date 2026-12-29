@@ -34,6 +34,7 @@ tasks as a ROS 2 graph:
 | [RoboCasa](docs/robocasa.md) ([upstream](https://github.com/robocasa/robocasa)) | MuJoCo (robosuite) | Franka Panda on an Omron mobile base | 365 |
 | [BEHAVIOR](docs/behavior.md) ([upstream](https://github.com/StanfordVL/BEHAVIOR-1K)) | Isaac Sim 5.1 (OmniGibson) | R1Pro mobile manipulator | 100 |
 | [HandsOn](docs/handson.md) ([upstream](https://github.com/TsinghuaC3I/HandsOn)) | Isaac Sim 5.1 (Isaac Lab) | Two ROKAE AR5 arms with Wuji hands | 66 |
+| [HALO bedroom](docs/halo.md) (local assets) | MuJoCo | Unitree G1 | 15: 6 single tasks, 3 chains, 3 box transfers and 3 five-finger transfers |
 | [BiDex-100](docs/bidex.md) ([upstream](https://github.com/robbyant-research/BiDex-100)) | MuJoCo | Two Franka FR3v2 arms or an Astribot S1, with Sharpa Wave hands | 106, each in and out of domain |
 
 Each page lists the simulator's devices, assets, configurations and known issues.
@@ -139,7 +140,8 @@ Some simulators command arms by pose instead, and several offer alternative devi
   evaluation horizon where it has one, and with `--early-stop` also where upstream's evaluator
   ends it.
 
-A run is one episode of one task and seed (`--seed`). To start over, stop it and launch another.
+A run selects one task and seed (`--seed`). To start over, stop it and launch another.
+[HALO](docs/halo.md) also supports restarting that seed with `/world/reset`.
 
 ### Recording
 
@@ -192,7 +194,7 @@ Every command takes `--help`, and all but `exec` take `--json` for machine-reada
 - [Adding a simulator](docs/adding-a-simulator.md)
 - Simulator pages: [ABC](docs/abc.md), [LIBERO](docs/libero.md), [RoboTwin](docs/robotwin.md),
   [RoboDojo](docs/robodojo.md), [RoboCasa](docs/robocasa.md), [BEHAVIOR](docs/behavior.md),
-  [HandsOn](docs/handson.md), [BiDex-100](docs/bidex.md)
+  [HandsOn](docs/handson.md), [BiDex-100](docs/bidex.md), [HALO](docs/halo.md)
 
 ## Contributing
 

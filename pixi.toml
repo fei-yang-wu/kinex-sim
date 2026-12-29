@@ -32,7 +32,7 @@ kinex-sim = { path = ".", editable = true }
 MUJOCO_GL = "egl"
 
 [tasks]
-test = "python -m pytest -q tests/unit simulators/abc/tests/unit simulators/libero/tests/unit simulators/robotwin/tests/unit simulators/robodojo/tests/unit simulators/robocasa/tests/unit simulators/behavior/tests/unit simulators/handson/tests/unit simulators/bidex/tests/unit"
+test = "python -m pytest -q tests/unit simulators/abc/tests/unit simulators/libero/tests/unit simulators/robotwin/tests/unit simulators/robodojo/tests/unit simulators/robocasa/tests/unit simulators/behavior/tests/unit simulators/handson/tests/unit simulators/bidex/tests/unit simulators/halo/tests/unit"
 
 [feature.abc.pypi-dependencies]
 mujoco = "~=3.8.0"
@@ -175,6 +175,21 @@ pyyaml = "*"
 build = "python -m kinex_sim.provisioning.workspace --simulator robocasa"
 test-ros = "bash -c 'source .workspaces/robocasa/install/local_setup.bash && python -m pytest -q simulators/robocasa/tests/ros'"
 smoke = "python -m pytest -q simulators/robocasa/tests/native"
+
+[feature.halo.pypi-dependencies]
+mujoco = "~=3.12.0"
+onnxruntime = ">=1.26,<2"
+greenlet = ">=3.1,<4"
+
+[feature.halo.tasks]
+build = "python -m kinex_sim.provisioning.workspace --simulator halo"
+test-ros = "bash -c 'source .workspaces/halo/install/local_setup.bash && python -m pytest -q simulators/halo/tests/ros'"
+smoke = "python -m pytest -q simulators/halo/tests/native"
+# g1_newton: its world node shares this ROS environment; its native backend and tests run in ImitationLab's
+# Isaac Lab 3.0 interpreter (simulators/g1_newton/native.sh).
+g1-newton-build = "python -m kinex_sim.provisioning.workspace --simulator g1_newton"
+g1-newton-smoke = "simulators/g1_newton/native.sh -m pytest -q -p no:cacheprovider simulators/g1_newton/tests/native"
+g1-newton-test-ros = "bash -c 'source .workspaces/g1_newton/install/local_setup.bash && python -m pytest -q simulators/g1_newton/tests/ros'"
 
 # BiDex-100's simulation requirements (requirements.txt plus its evaluator's h5py and msgpack)
 # without the replay extras; quaternionic serves the Astribot arm retargeting BiDexEnv builds.
@@ -373,6 +388,7 @@ libero = { features = ["libero"] }
 robotwin = { features = ["robotwin"] }
 robotwin-screen = { features = ["robotwin-screen"], no-default-feature = true }
 robocasa = { features = ["robocasa"] }
+halo = { features = ["halo"], solve-group = "jazzy" }
 bidex = { features = ["bidex"] }
 robodojo = { features = ["robodojo"], solve-group = "jazzy" }
 robodojo-native = { features = ["isaaclab", "robodojo-native"], no-default-feature = true }
