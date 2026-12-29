@@ -63,13 +63,7 @@ def environment_interpreter(python, env):
          "print(json.dumps(interpreter()))"], env=env, text=True))
 
 
-def doctor(selection, *, project=None, task=None, all_tasks=False):
-    if all_tasks:
-        root, config, selected = preparation_tasks(selection, project, task)
-    else:
-        root, config, entry = resolve(selection, project, task)
-        selected = [entry]
-    issues = []
+def _check_source(root, config, issues):
     source = root / config["source"]
     try:
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
@@ -89,6 +83,17 @@ def doctor(selection, *, project=None, task=None, all_tasks=False):
             issues.append("Generated upstream source or patches are stale")
     except (OSError, ValueError, subprocess.CalledProcessError):
         issues.append("Pinned upstream or prepared source is missing")
+
+
+def doctor(selection, *, project=None, task=None, all_tasks=False):
+    if all_tasks:
+        root, config, selected = preparation_tasks(selection, project, task)
+    else:
+        root, config, entry = resolve(selection, project, task)
+        selected = [entry]
+    issues = []
+    if config.get("source_mode") != "local":
+        _check_source(root, config, issues)
     workspace = root / ".workspaces" / config["name"]
     try:
         built = json.loads((workspace / "project.json").read_text())
@@ -138,7 +143,8 @@ def prepare(selection, *, project=None, task=None):
                  "-e", environment], env=local_environment(root))
         python, env = activated(root, config)
         from .source import sync_source
-        sync_source(root, config)
+        if config.get("source_mode") != "local":
+            sync_source(root, config)
         # Upstream source and assets are prepared by the interpreter that imports them.
         source_python, source_env = (native_activated(root, config) if config.get("native_environment")
                                      else (python, env))

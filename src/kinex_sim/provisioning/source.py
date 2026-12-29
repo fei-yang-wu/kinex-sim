@@ -79,6 +79,13 @@ def _export(source, revision, destination):
 
 def materialize(root, name):
     _, _, config = simulator(name, root)
+    if config.get("source_mode") == "local":
+        # The adapter checks its own read-only source and assets in place.
+        if config.get("install", ["."]) or nested_sources(config):
+            raise ValueError("local sources cannot install editables or nested sources")
+        destination = root / ".runtime" / name
+        destination.mkdir(parents=True, exist_ok=True)
+        return destination, config
     source = root / config["source"]
     revision = run("git", "rev-parse", "HEAD", cwd=source)
     if config["source_revision"] != revision:

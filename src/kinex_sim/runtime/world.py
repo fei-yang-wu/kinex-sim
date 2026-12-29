@@ -149,6 +149,23 @@ class WorldRuntime:
             values = self.sim.state()[0][list(spec.indices)]
         self.commands.stop(group, values)
 
+    def reset(self):
+        """Restart an opt-in, fixed-layout world between goals on the owner thread."""
+        self._assert_owner()
+        if not getattr(self.sim, "resettable", False):
+            raise ValueError("this world cannot reset in place")
+        if self.goals or self.waits.pending:
+            raise ValueError("stop the active goal and wait before reset")
+        self.sim.reset(self.sim.task, self.sim.seed)
+        self.commands.close()
+        self.commands = CommandBuffer(self.sim.layout, self.sim.state()[0])
+        self.time_s, self.steps = self.sim.time_s, self.sim.steps
+        self.ended = self.finished = self._judged = self.final_checked = False
+        self.first_success_step = None
+        self.refused.clear()
+        self.pacer.reset(self.sim.period)
+        self.publish()
+
     def budget(self):
         """The episode budget in seconds of world time, Kinex's [used_s, max_s]: in stepped mode the control steps
         taken and the step limit that ends the episode (inf without one). Realtime has no budget, since world time

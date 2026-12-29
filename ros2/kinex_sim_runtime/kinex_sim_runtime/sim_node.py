@@ -80,6 +80,8 @@ class SimNode(Node):
         self.create_service(Now, "world/now", self._now, callback_group=services)
         self.create_service(Wait, "world/wait", self._wait, callback_group=services)
         self.create_service(Trigger, "world/stop", self._stop, callback_group=services)
+        if getattr(self.sim, "resettable", False):
+            self.create_service(Trigger, "world/reset", self._reset, callback_group=services)
         self.observations.publish()
         scene = "".join(f" {name}={value}" for name, value in sorted({**options, **p["scene"]}.items()))
         self.get_logger().info(f"task={self.sim.task} seed={self.sim.seed}{scene} mode={p['mode']} "
@@ -137,6 +139,17 @@ class SimNode(Node):
     async def _now(self, request, response):
         response.time_s, (response.used_s, response.max_s) = await self.request(
             lambda: (self.world.time_s, self.world.budget()))
+        return response
+
+    async def _reset(self, request, response):
+        def restart():
+            self.world.reset()
+            self.ended.clear()
+        try:
+            await self.request(restart)
+            response.success = True
+        except Exception as error:
+            response.success, response.message = False, str(error)
         return response
 
     async def _stop(self, request, response):
