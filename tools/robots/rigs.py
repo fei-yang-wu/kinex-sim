@@ -80,6 +80,9 @@ def world(description):
         "stop": operation("Cancel the pending wait.", "service", "input", "/world/stop",
                           "std_srvs/srv/Trigger"),
     }
+    # Kinex shows the world description while keeping its clock services out of the device list.
+    description += (" A refused command may raise kinex.OperationError on the next wait."
+                    " No further motion is possible after the episode ends.")
     value = device("world", "world", description, ops, observation="now")
     value.update(source="default", method="unknown", bounds=None, surfaces=[],
                  frames={"base": {"parent": None, "translation_m": None, "rotation_xyzw": None}})
@@ -441,33 +444,6 @@ def source_gripper(source, drive, fingers, lower, upper, name, comment, limits=(
     return urdf(name, comment, links, chain)
 
 
-def source_tree(source, root, name, comment):
-    """A kinematic-only copy of the native URDF subtree below link root, renamed base_link, with
-    the native joint order."""
-    subtree, grown = {root}, True
-    while grown:
-        children = {joint.find("child").get("link") for joint in source.values()
-                    if joint.find("parent").get("link") in subtree}
-        grown = not children <= subtree
-        subtree |= children
-    links, joints = ["base_link"], []
-    for joint in source.values():
-        parent = joint.find("parent").get("link")
-        if parent not in subtree:
-            continue
-        child = joint.find("child").get("link")
-        entry = {"name": joint.get("name"), "type": joint.get("type"), "child": child,
-                 "parent": "base_link" if parent == root else parent, "origin": urdf_origin(joint)}
-        if entry["type"] != "fixed":
-            entry.update(_motion(joint))
-        if (mimic := joint.find("mimic")) is not None:
-            entry["mimic"] = (mimic.get("joint"), float(mimic.get("multiplier", 1)),
-                              float(mimic.get("offset", 0)))
-        links.append(child)
-        joints.append(entry)
-    return urdf(name, comment, links, joints)
-
-
 def patch(base, target):
     """The merge patch that takes base to target, as kinex_sim.catalog.robots.merge applies it: removed keys
     become None, shared mappings recurse, and anything else, a new mapping whole, takes target's value."""
@@ -483,7 +459,7 @@ def patch(base, target):
     return changes
 
 
-def write_rig(directory, manifest, devices, files=None, configurations=None):
+def write_rig(directory, manifest, devices, files=None, *, configurations=None, adapter=None):
     """devices: name -> profile; files: relative path -> text, for URDFs; configurations: name -> {device:
     profile}, the profiles that differ in each configuration the simulator declares, written as patches of
     devices' profiles to configurations/<name>/profiles.yaml."""
@@ -497,13 +473,13 @@ def write_rig(directory, manifest, devices, files=None, configurations=None):
     for path, text in (files or {}).items():
         (directory / path).write_text(text)
     for configuration, profiles in (configurations or {}).items():
-        write_configuration(directory, configuration, devices, profiles)
+        write_configuration(adapter, configuration, devices, profiles)
 
 
-def write_configuration(directory, name, devices, profiles):
-    """Write configurations/<name>/profiles.yaml under a rig directory: the patches of devices' profiles that
+def write_configuration(adapter, name, devices, profiles):
+    """Write configurations/<name>/profiles.yaml under the adapter: the patches of devices' profiles that
     give profiles, by device."""
-    folder = Path(directory) / "configurations" / name
+    folder = Path(adapter) / "configurations" / name
     folder.mkdir(parents=True, exist_ok=True)
     changes = {device: patch(devices[device], profile) for device, profile in profiles.items()}
     (folder / "profiles.yaml").write_text(yaml_text(changes))

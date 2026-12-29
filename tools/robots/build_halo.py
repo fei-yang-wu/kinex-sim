@@ -44,7 +44,7 @@ def main():
         frame = rigs.pose_frame("g1:torso_link", rigs.relative(torso, optical))
         devices[name] = rigs.camera(name, f"Forward RGB-D camera at {name[7:]} height on the torso.",
                                     sim.intrinsics(name), frame, (.02, 20.))
-    rigs.write_rig(ROOT / "catalog/robots/halo/g1", rigs.workspace("g1", "Unitree G1", "humanoid", "G1"),
+    rigs.write_rig(ROOT / "simulators/halo/rigs/g1", rigs.workspace("g1", "Unitree G1", "humanoid", "G1"),
                    devices, {"devices/g1/g1.urdf": urdf})
     sim.close()
 

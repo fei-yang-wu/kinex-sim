@@ -1,4 +1,4 @@
-"""Measure the three BiDex-100 rigs from MuJoCo and write catalog/robots/bidex/<rig>.
+"""Measure the three BiDex-100 rigs from MuJoCo and write simulators/bidex/rigs/<rig>.
 
 Each rig is measured on one of its tasks: the dual FR3v2 on the LIBERO tabletop and on the
 dexjoco table, which differ only in the robot base pose, and the Astribot S1, whose torso and head
@@ -18,8 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "simulators/bidex"), str(Path(__file__).parent)]
 
 import rigs  # noqa: E402
-from kinex_sim_bidex.backend import CAMERAS, OPTICAL, BiDexSim  # noqa: E402
-from kinex_sim_bidex.workspace import ORIENTATIONS  # noqa: E402
+from bidex_adapter.backend import BiDexSim  # noqa: E402
+from bidex_adapter.configurations.basic.configuration import CAMERAS  # noqa: E402
+from bidex_adapter.configurations.basic.workspace import ORIENTATIONS  # noqa: E402
+from kinex_sim.core.mujoco_rendering import OPTICAL  # noqa: E402
 
 SIDES = ("right", "left")
 RIGS = {
@@ -34,7 +36,7 @@ def build(rig, task, place, orientations):
     from bidex.robots.registry import resolve_init_qpos
 
     sim = BiDexSim()
-    sim.reset(task, 0)
+    sim.load(task, 0)
     env, model, data = sim.env, sim.env.model, sim.env.data
     franka = env.robot_type == "dual_fr3v2_sharpa"
     robot = "dual Franka FR3v2" if franka else "Astribot S1"
@@ -98,7 +100,7 @@ def build(rig, task, place, orientations):
             sim.intrinsics(camera), rigs.pose_frame(parent, rigs.relative(frame, optical(camera))),
             (near, far))
     order = ["world", "right_arm", "left_arm", "right_hand", "left_hand", *CAMERAS]
-    rigs.write_rig(ROOT / "catalog/robots/bidex" / rig,
+    rigs.write_rig(ROOT / "simulators/bidex/rigs" / rig,
                    rigs.workspace(rig, f"BiDex-100 {robot} with Sharpa hands {place}", "arm",
                                   f"{robot} (dual) with Sharpa Wave hands"),
                    {name: devices[name] for name in order}, files)

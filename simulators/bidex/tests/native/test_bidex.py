@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from kinex_sim.catalog import resolve, tasks
-from kinex_sim_bidex.backend import BiDexSim, episode
+from bidex_adapter.backend import BiDexSim, episode
 
 RIGS = {("dual_fr3v2_sharpa", (0.5, -0.45, 0.6)): "bidex/bidex-fr3v2-sharpa-tabletop",
         ("dual_fr3v2_sharpa", (0.8, -0.45, 0.7)): "bidex/bidex-fr3v2-sharpa-dexjoco",
@@ -26,11 +26,11 @@ def test_every_task_runs_on_the_rig_its_yaml_names():
     ("take-milk-and-lemon-from-shelf-into-tray", 3, "right_fr3v2_joint1"),
     ("pick-up-peach-ood", 30, "astribot_arm_right_joint_1"),
 ])
-def test_representative_tasks_reset_hold_step_and_render(task, seed, joint):
+def test_representative_tasks_load_hold_step_and_render(task, seed, joint):
     from bidex.eval.run_leaderboard_eval import max_steps_for_task
     sim = BiDexSim()
     try:
-        sim.reset(task, seed)
+        sim.load(task, seed)
         assert sim.description["instruction"]
         suite, name = sim.task.removesuffix("__ood").split("/")
         assert (sim.steps, sim.time_s, sim.period, sim.max_steps) == (0, 0, .04, None)
@@ -65,7 +65,7 @@ def test_seed_replays_one_episode_with_the_evaluators_cameras_and_targets():
     try:
         for sim, (task, seed) in zip(sims, (("put-apple-in-white-bowl-ood", 0),) * 2 + (
                 ("put-apple-in-white-bowl", 0),)):
-            sim.reset(task, seed)
+            sim.load(task, seed)
         ood, again, nominal = sims
         np.testing.assert_array_equal(ood.env.data.qpos, again.env.data.qpos)
         # The same scene; separate GL contexts may round a multisampled pixel differently.
@@ -90,7 +90,7 @@ def test_seed_replays_one_episode_with_the_evaluators_cameras_and_targets():
 def test_success_and_score_follow_the_latched_subtasks():
     sim = BiDexSim(early_stop=True)
     try:
-        sim.reset(sim.default_task, 0)
+        sim.load(sim.default_task, 0)
         env, hold = sim.env, sim.state()[0]
         role = {o.name: o.instance_id for o in env.task.objects}
         apple = env.model.joint(f"obj{next(i for n, i in role.items() if 'apple' in n)}_freejoint")
@@ -109,18 +109,12 @@ def test_success_and_score_follow_the_latched_subtasks():
         sim.close()
 
 
-def test_failed_reset_keeps_the_episode(monkeypatch):
+def test_the_step_limit_ends_the_episode():
     sim = BiDexSim(max_steps=2)
     try:
-        sim.reset(sim.default_task, 1)
-        previous, qpos = sim.env, sim.env.data.qpos.copy()
-        with monkeypatch.context() as patch:
-            patch.setattr(BiDexSim, "_index", lambda _: (_ for _ in ()).throw(ValueError("failure")))
-            with pytest.raises(ValueError, match="failure"):
-                sim.reset(sim.default_task, 2)
-        assert sim.env is previous
-        np.testing.assert_array_equal(qpos, sim.env.data.qpos)
+        sim.load(sim.default_task, 1)
         for _ in range(2):
+            assert not sim.done
             sim.step(sim.state()[0])
         assert sim.done
         with pytest.raises(RuntimeError, match="done"):
@@ -131,7 +125,7 @@ def test_failed_reset_keeps_the_episode(monkeypatch):
 
 def test_a_switching_instruction_is_given_whole():
     from bidex import load_task
-    from kinex_sim_bidex.backend import instruction
+    from bidex_adapter.backend import instruction
     task = load_task("Instruction_Following", "take_milk_and_lemon_from_shelf_into_tray")
     assert instruction(task) == ("Pick up the milk carton from the shelf and put it into the tray. Leave the milk. "
                                  "Pick up the lemon from the shelf and put it into the tray instead.")

@@ -1,11 +1,13 @@
 """Synthetic position/scalar backend for shared conformance tests."""
 import threading
+import time
 import numpy as np
-from kinex_sim.core import Action, ActionLayout, CommandGroup
+from kinex_sim.core import Action, ActionLayout, Backend, CommandGroup
+from kinex_sim.core.actions import ActionBackend, ActionExecutor, Refused, finished, running
 from kinex_sim.core.devices import device_inventory
 
 
-class ToyBackend:
+class ToyBackend(Backend):
     """A differently shaped backend: a reordered arm group and a scalar gripper."""
     layout = ActionLayout(("slide", "finger", "rotate"), (
         CommandGroup("axes", (2, 0), (-2., -3.), (2., 3.)),
@@ -13,7 +15,7 @@ class ToyBackend:
     ))
     devices = device_inventory(layout, {})
     default_task = "toy"
-    cameras = spectators = ()
+    cameras = ()
     reward = 0.
     period = 0.1
 
@@ -21,18 +23,15 @@ class ToyBackend:
         self.owner = threading.get_ident()
         self.max_steps, self.early_stop = max_steps, early_stop
         self.closed = False
-        self.reset("toy", 0, False)
+        self.load("toy", 0)
 
-    def configure_spectators(self, width, height, views=None):
-        pass
-
-    def reset(self, task, seed, randomize):
+    def load(self, task, seed):
         assert threading.get_ident() == self.owner
-        if task not in ("toy", "succeeds", "fails", "stumbles"):
+        if task not in ("toy", "succeeds", "fails", "stumbles", "hangs"):
             raise ValueError("unknown task")
         self.task, self.seed = task, seed
         self.description = {"instruction": f"Move the toy's axes ({task}, seed {seed})."}
-        self.steps, self.time_s, self.done, self.success, self.stop = 0, 0., False, False, None
+        self.steps, self.done, self.success, self.stop = 0, False, False, None
         self.position = np.zeros(3)
 
     def state(self):
@@ -45,8 +44,7 @@ class ToyBackend:
             raise FloatingPointError("the toy's physics failed")  # its second step
         self.position = action.copy()
         self.steps += 1
-        self.time_s = self.steps * self.period
-        self.success = self.task == "succeeds" and self.steps >= 2  # its goal holds from the second step
+        self.success = self.task in ("succeeds", "hangs") and self.steps >= 2  # its goal holds from the second step
         if self.early_stop and self.task == "stumbles" and self.steps == 2:
             self.stop = ("failure", "toy_stumbled")  # a task failure of its own at its second step
         self.done = (self.max_steps is not None and self.steps >= self.max_steps
@@ -65,6 +63,18 @@ class PositionsToy(ToyBackend):
 class SlowCameraToy(ToyBackend):
     """A backend whose cameras sample twice per simulated second, as an expensive renderer's would."""
     camera_rate_hz = 2.
+
+
+class SlowToy(ToyBackend):
+    """A backend whose steps take half a second, and the third of its "hangs" task an hour, in native code that turns an
+    interrupt into an error of its own, as numba does."""
+
+    def step(self, action):
+        try:
+            time.sleep(3600. if self.task == "hangs" and self.steps == 2 else .5)
+        except BaseException as error:
+            raise SystemError("returned a result with an exception set") from error
+        super().step(action)
 
 
 class CameraToy(ToyBackend):
@@ -116,8 +126,8 @@ class PoseToy(ToyBackend):
     layout = ActionLayout(("x", "y"), (CommandGroup("reach", (0, 1), (-2., -2.), (2., 2.), tip="tip"),))
     devices = device_inventory(layout, {})
 
-    def reset(self, task, seed, randomize):
-        super().reset(task, seed, randomize)
+    def load(self, task, seed):
+        super().load(task, seed)
         self.position, self.commanded = np.array([.5, -.5]), []
 
     def state(self):
@@ -131,14 +141,44 @@ class PoseToy(ToyBackend):
         if pose is not None:  # its controller moves the tip to the target, within its reach
             self.position = np.clip(pose[:2], -2., 2.)
         self.steps += 1
-        self.time_s = self.steps * self.period
 
     def tip_pose(self, group):
         assert threading.get_ident() == self.owner and group == "reach"
         return np.r_[self.position, 0., 0., 0., 0., 1.]
 
 
-class PairPoseToy(PoseToy):
+class TipActions(ActionExecutor):
+    def prepare(self, operation, goal):
+        if operation.endswith("/home"):
+            return np.array([.5, -.5])
+        if not {"x", "y"} <= set(goal):
+            raise Refused("a goal needs a tip pose")
+        return np.array([goal["x"], goal["y"]])
+
+    def advance(self, operation, target, before=None):
+        arm = operation.partition("/")[0]
+        joints = self.sim.JOINTS[arm]
+        tip = self.sim.position[joints]
+        gap = target - tip
+        distance = np.linalg.norm(gap)
+        command = tip + gap * min(1., .1 / max(distance, 1e-9))
+        if distance < 1e-9:
+            return self._finish(arm, True, "reached")
+        if before is not None and np.allclose(tip, before[joints]):
+            return self._finish(arm, False, "stalled")
+        if np.linalg.norm(command) > 1.5:
+            return self._finish(arm, False, "the tip pose is beyond the 1.5 m reach")
+        return running({arm: command}, {"x": float(command[0]), "y": float(command[1])})
+
+    def interrupt(self, operation, target, reason):
+        return self._finish(operation.partition("/")[0], False, reason)
+
+    def _finish(self, arm, success, text):
+        tip = self.sim.position[self.sim.JOINTS[arm]]
+        return finished(success, {arm: tip}, {"message": text, "x": float(tip[0])})
+
+
+class PairPoseToy(ActionBackend, PoseToy):
     """Two planar arms, left and right, as joint groups that take joint targets and, by Json actions of this
     backend's own, goals: move steps an arm's tip 0.1 m a step to a goal's {x, y}, and home to where it started. A
     step leaving an arm's 1.5 m reach ends the goal, and the tips cannot pass a wall at x = 1.2, where a goal stalls."""
@@ -149,10 +189,10 @@ class PairPoseToy(PoseToy):
     actions = tuple(Action(arm, name, "custom_interfaces/action/Json") for arm in ("left", "right") for name in ("move", "home"))
     JOINTS = {"left": slice(0, 2), "right": slice(2, 4)}
 
-    def reset(self, task, seed, randomize):
-        super().reset(task, seed, randomize)
+    def load(self, task, seed):
+        super().load(task, seed)
         self.position = np.array([.5, -.5, .5, -.5])
-        self.goals, self.targets = {}, {}  # each arm's goal as the world reads it; the tip targets of those executing
+        self.executor = TipActions(self)
 
     def state(self):
         return self.position.copy(), np.zeros(4)
@@ -160,57 +200,21 @@ class PairPoseToy(PoseToy):
     def tip_pose(self, group):
         return np.r_[self.position[self.JOINTS[group]], 0., 0., 0., 0., 1.]
 
-    def start(self, operation, goal):
-        goal = {"x": .5, "y": -.5} if operation.endswith("/home") else goal
-        if not {"x", "y"} <= set(goal):
-            self.targets.pop(operation, None)
-            return self.finish(operation, "aborted", "a goal needs a tip pose")
-        self.targets[operation] = np.array([goal["x"], goal["y"]])
-        self.follow(operation)
-
-    def end(self, operation, reason):
-        if self.targets.pop(operation, None) is not None:
-            self.finish(operation, "aborted", reason)
-
-    def finish(self, operation, status, text):
-        arm = operation.partition("/")[0]
-        self.goals[operation] = {"status": status, "feedback": None, "commands": {arm: self.position[self.JOINTS[arm]]},
-                                 "result": {"message": text, "x": float(self.position[self.JOINTS[arm]][0])}}
-
-    def follow(self, operation, moved=True):
-        """The goal's next step, or its end: there, stalled, or out of reach."""
-        arm = operation.partition("/")[0]
-        gap = self.targets[operation] - self.position[self.JOINTS[arm]]
-        distance = np.linalg.norm(gap)
-        command = self.position[self.JOINTS[arm]] + gap * min(1., .1 / max(distance, 1e-9))
-        end = (("succeeded", "reached") if distance < 1e-9 else ("aborted", "stalled") if not moved else
-               ("aborted", "the tip pose is beyond the 1.5 m reach") if np.linalg.norm(command) > 1.5 else None)
-        if end:
-            del self.targets[operation]
-            return self.finish(operation, *end)
-        self.goals[operation] = {"status": None, "result": None, "commands": {arm: command},
-                                 "feedback": {"x": float(command[0]), "y": float(command[1])}}
-
     def step(self, action):
         assert threading.get_ident() == self.owner
         before, self.position = self.position, np.array(action, dtype=float)
-        for operation in self.targets:  # an arm with a goal takes the goal's step
-            arm = operation.partition("/")[0]
-            self.position[self.JOINTS[arm]] = self.goals[operation]["commands"][arm]
+        self.executor.apply(self.position)
         self.position[::2] = np.minimum(self.position[::2], 1.2)
         self.steps += 1
-        self.time_s = self.steps * self.period
         self.done = self.max_steps is not None and self.steps >= self.max_steps
-        for operation in list(self.targets):
-            arm = self.JOINTS[operation.partition("/")[0]]
-            self.follow(operation, moved=not np.allclose(self.position[arm], before[arm]))
+        self.executor.stepped(before=before)
 
 
 class SceneToy(ToyBackend):
-    """Selects scenes in its own terms: a layout, which reset takes as a keyword and the record states."""
+    """Selects scenes in its own terms: a layout, which load takes as a keyword and the record states."""
 
-    def reset(self, task, seed, randomize, *, layout=0):
-        super().reset(task, seed, randomize)
+    def load(self, task, seed, *, layout=0):
+        super().load(task, seed)
         self.scene_layout = layout
 
     def measures(self):

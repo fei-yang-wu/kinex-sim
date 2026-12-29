@@ -76,7 +76,7 @@ class CommandBuffer:
         self._target = self._vector(initial, len(layout.joint_names), "initial action").copy()
         self._trajectory = dict.fromkeys(self._groups)
         self._expiry = {}
-        self._pose = {group.name: None for group in layout.groups if group.tip and not group.joint_targets}
+        self._pose = {group.name: None for group in layout.groups if group.pose_control}
         for group in layout.groups:
             if group.velocity:
                 self._target[list(group.indices)] = 0.
@@ -86,7 +86,7 @@ class CommandBuffer:
         """Hold values: measured positions, which can fall outside command limits, or a pose group's measured tip
         pose. A pose group never commanded keeps no target: the simulator holds it as it was. A gripper (a scalar
         group) keeps its applied target instead, as Kinex's grip contract requires, since its measured opening
-        would release a held object; it starts at the reset opening, so a stop never closes it. A keep_target
+        would release a held object; it starts at the initial opening, so a stop never closes it. A keep_target
         group, such as a hand, keeps its applied target the same way: the last its trajectory sampled."""
         spec = self._groups[group]
         if group in self._pose:

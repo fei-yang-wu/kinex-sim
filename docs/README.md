@@ -1,8 +1,8 @@
 # Design and usage
 
 Kinex-Sim exposes public robotics simulators, currently ABC, LIBERO, RoboTwin,
-RoboDojo, RoboCasa, BEHAVIOR, HandsOn, BiDex-100 and the local [HALO bedroom](halo.md), as managed ROS 2 graphs. It uses native ROS topics and
-services, with no HTTP or WebSocket bridge. The command-line environment stays
+RoboDojo, RoboCasa, BEHAVIOR, HandsOn, BiDex-100 and the local [HALO bedroom](halo.md), as managed ROS 2 graphs. It uses native ROS topics,
+services and actions, with no HTTP or WebSocket bridge. The command-line environment stays
 separate from simulator environments.
 
 ## Setup and lifecycle
@@ -31,19 +31,38 @@ preparation reuses source and assets. `doctor SIMULATOR [--task TASK]` checks
 readiness without installation or downloads. Preparation refuses to modify
 environments used by active managed runs.
 
+For a container sharing an existing asset store, split preparation into two stages.
+
+1. Build the image with `kinex-sim prepare SIMULATOR --runtime-only`. This installs
+   environments, pinned source and the ROS workspace. The command succeeds with
+   `runtime_installed: true` and `ready: false` until assets are linked.
+2. Mount the host's `.runtime/assets/SIMULATOR` read-only at
+   `/opt/kinex-assets/SIMULATOR` and set `KINEX_SIM_ASSET_ROOT=/opt/kinex-assets`.
+   Run `kinex-sim prepare SIMULATOR --assets-only` in that installed runtime to
+   create the links, record task metadata and check readiness. Retain the prepared
+   runtime and restore the mount at the same absolute path for every launch.
+
+On a writable store the second stage can populate missing assets. Prepare the store
+on the host before mounting it read-only. Keep the runtime, workspaces, and logs
+writable and private to each container. If a simulator uses another simulator's
+asset packs, mount those subdirectories as well. Packages are published readable by
+every user. `KINEX_SIM_ASSET_SEED` imports unpacked files by moving them and is
+unsuitable for a shared read-only store.
+
 `launch` accepts `SIMULATOR/TASK`, an unambiguous native task name or task slug,
 or a simulator's default-task alias. It takes `--execution-mode`, `--seed`, `--config`,
 `--early-stop`, `--domain-id`, `--timeout`, `--record DIR` and
 `--record-type`. It requires preparation; launch never downloads assets.
 A simulator that serves alternative device sets names them in its manifest's
-`configurations`, and `--config NAME` selects one, such as RoboDojo's `depth` (basic with RGB-D
-cameras), its `goals` (goals for its arms and grippers in place of joint and grip targets), its `hexashell`
+`configurations`, and `--config NAME` selects one, such as LIBERO's [`visual`](libero.md#visual-configuration)
+(absolute `gripper/tcp` targets and calibrated RGB views), RoboDojo's `depth` (basic with RGB-D
+cameras), its `hexashell`
 (HexaShell's goals for its arms and grippers) or its `v10` (basic with a tool and skill library), RoboCasa's
-`goals` (goals for its arm and gripper through upstream's own controllers), its `hexashell` (HexaShell's goals
-for every actuator and two function libraries) or its `v10` (basic with a tool and skill library).
-Without it the simulator serves its standard devices, which `--config default` selects too. RoboDojo's and
-RoboCasa's standard devices are their `basic` configuration, joint and grip targets on topics, so
-`--config basic` also selects them. Launch refuses any other name the
+`handcrafted` (goals for its arm and gripper through upstream's own controllers), its `hexashell` (HexaShell's goals
+for every actuator and two function libraries) or its `v10` (basic with a tool and skill library), or
+RoboTwin's `goal` (goals for its arms and grippers beside joint and grip targets).
+Every simulator uses its `basic` devices by default. Omitting the flag, `--config default`
+and `--config basic` select the same devices. Launch refuses any other name the
 simulator does not declare. `setup` takes the same flag, so export a workspace in the
 configuration you launch.
 A simulator that selects scenes in its own terms names them in its manifest's
@@ -52,12 +71,18 @@ A simulator that selects scenes in its own terms names them in its manifest's
 backend, which checks them, and refuses any the simulator does not declare; the seed
 selects the rest of the scene.
 Launch remains in the foreground unless `--detach` is supplied. Ctrl-C stops the
-complete graph. Detached launch returns once the world node, its clock and wait
+complete graph. A stopped world finishes its step, makes its final checks and writes its
+record. After 30 s (`STOP_S` in `runs/processes.py`) a second signal interrupts whatever still
+runs, and the record is written without the final checks; 10 s later the world is killed.
+Detached launch returns once the world node, its clock and wait
 service are discoverable and, when recording, the recorder holds every initial
 frame. Startup failures stop the graph and retain logs.
 
-Each run leases a separate ROS domain; `--domain-id` selects one explicitly, and
-leases coordinate this user's local Kinex-Sim runs. `exec` supplies the selected
+Each run leases a separate ROS domain, which no other user or checkout on the host can lease
+meanwhile; `--domain-id` selects one explicitly. A run sets `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`,
+so only programs on its host find it. To reach it from another host or container, set the variable
+to `SUBNET` for the launch, as a shell that has sourced ROS already does. A graph secured by
+`ROS_SECURITY_ENABLE=true` keeps ROS's default range, since its keys decide who joins. `exec` supplies the selected
 environment, ROS overlay and domain while preserving arguments and exit status.
 External controllers must enable `use_sim_time` themselves. Runs retain logs and
 metadata under `.cache/kinex-sim/runs/<id>/`, including each run's ROS logs and
@@ -67,17 +92,47 @@ exactly one live run exists. Process identity checks prevent signalling reused P
 
 Management commands accept `--project` and `--json`.
 
+### Isaac Sim 5.1 startup
+
+RoboDojo, HandsOn and BEHAVIOR use Kit's default RTX allocation settings.
+On our NVIDIA L40S host with driver 595.112.07, Isaac Sim 5.1 can
+segfault in `librtx.scenedb.plugin.so` during startup. On this host, prefix
+the launch command with the following Kit environment variable. Pick the
+command for the simulator you want to run.
+
+```bash
+env OMNI_KIT_rtx-transient_resourcemanager_maxCommittedResourceAllocationSize=3221225472 kinex-sim launch robodojo --config hexashell
+env OMNI_KIT_rtx-transient_resourcemanager_maxCommittedResourceAllocationSize=3221225472 kinex-sim launch handson
+env OMNI_KIT_rtx-transient_resourcemanager_maxCommittedResourceAllocationSize=3221225472 kinex-sim launch behavior
+```
+
+Use `env` because the hyphen in `rtx-transient` is invalid in a Bash variable
+name. The setting applies only to that command and its child processes.
+Omit the prefix on unaffected machines. The same prefix works before
+`pixi run --frozen -e handson-native smoke` and other native test commands.
+
+The value is in bytes and limits each RTX resource allocation to 3 GiB.
+The worker can use more GPU memory across multiple allocations. We also tried
+4 GiB, which allowed startup but produced a nearly uniform wrist image in
+HandsOn's `t24` task. At 3 GiB the wrist images matched their camera profiles.
+
 ## Runtime architecture
 
 | Layer | Responsibility |
 |---|---|
 | `src/kinex_sim/cli`, `catalog`, `provisioning`, `runs`, `recording` | Discovery, source/assets, environments, run supervision, recording |
-| `src/kinex_sim/core`, `runtime` | Backend/device contracts, commands, stepping, wait scheduling |
+| `src/kinex_sim/core`, `runtime` | Backend/device contracts, commands, action execution, stepping, wait scheduling |
+| `src/kinex_sim/manipulation.py` | Shared pose utilities and goal validation, plus the move and grip controllers for RoboCasa |
 | `ros2/kinex_sim_runtime` | The world node, device endpoints, observation publication, shared launch files |
 | `simulators/<sim>` | Native backend, asset preparation, catalog, demo and tests |
+| `simulators/<sim>/<sim>_adapter/configurations/<name>` | Device operations, configuration profile patches and optional client libraries |
 | `tools/robots` | Rig builders that measure device profiles and URDFs from each simulator |
-| `catalog/robots` | Robot rigs: device profiles and URDFs; see [Devices and robot catalog](devices.md) |
+| `simulators/<sim>/rigs/<rig>` | Robot rigs: device profiles and URDFs; see [Devices and robot catalog](devices.md) |
 | `third_party/<sim>`, `patches/<sim>` | Pinned upstream source and explicit patch series |
+
+Each simulator uses `<sim>_adapter` for its Python and ROS package. After updating a checkout
+with an older ROS build, run `kinex-sim prepare <sim> --task <task>` for the simulator and task you use.
+The simulator names, task and robot IDs, and CLI configuration names stay the same.
 
 A run has one process containing a `world` node that hosts every device's
 endpoints: `<device>/...` for each arm, gripper and observation camera, plus the
@@ -86,8 +141,8 @@ whose native stack cannot share the ROS interpreter declares `native_environment
 and `native_backend` in its manifest: the world node then holds a proxy
 (`kinex_sim.core.worker`) and the backend runs on the main thread of a worker
 process in that environment. Calls are sequential over a private socket; arrays
-cross it independently of the NumPy versions on either side, and a dead worker
-terminates the graph like an executor failure. World owns
+cross it independently of the NumPy versions on either side, and the first call that finds
+the worker dead terminates the graph like an executor failure. World owns
 the backend, stepping and clock; native judging stays internal. Frame publication
 and composition are a client's, from the profiles' frames and URDFs.
 
@@ -103,20 +158,19 @@ the graph instead of leaving an unresponsive simulation running.
 
 ## Timing and public interfaces
 
-`--execution-mode realtime` is the default: world continually steps with monotonic
-wall-clock pacing. `stepped` advances only while an admitted wait needs more
+`--execution-mode realtime` is the default: the world keeps advancing whether or not a client
+waits, each step right after the last. The simulator alone sets its speed: world time is not matched
+to wall time, and may pass faster or slower. `stepped` advances only while an admitted wait needs more
 simulation time. Commands, zero waits, discovery, and camera reads do not step.
 Both modes retain the backend's native control period and physics decimation.
-Rendering can make realtime slower than wall time; it never changes simulated dt.
 
 The world serves the operations Kinex's world device declares, the same in both modes: `world/now`,
 `world/wait` and `world/stop`. The wait (`custom_interfaces/srv/Wait`) takes `seconds` of world time and
-replies `success`, `message` and `time_s`, the world time reached. The world has two things to advance
-for, and one request carries both: seconds of time, and the goals of its devices. So a goal's end ends
-the wait, on the step it ends at, and the reply names in `ended` the goals that have ended since the
-previous reply; a wait admitted after one has ended returns at once to say so. A client that waits for a
-goal alone sends infinite `seconds`, a wait only a goal's end ends: while no goal executes it returns at
-once, so a goal the world does not execute costs no world time. Sending a goal advances no time.
+replies `success`, `message` and `time_s`, the world time reached. The wait completes when its time
+is up or a device goal ends. The `ended` field lists each goal that ended since the previous reply
+by ID, including all goals that ended on the same control step. Each ID appears once. If a goal
+ended between waits, the next wait returns immediately. To wait for a goal alone,
+send infinite `seconds`. This returns immediately when no goal is running. Sending a goal advances no time.
 `world/now` (`custom_interfaces/srv/Now`) replies `time_s` and the episode budget,
 `used_s` and `max_s`, the seconds of world time the episode has used and is allowed
 (control steps times the control period; `max_s` inf without a step limit). Only a
@@ -127,20 +181,23 @@ negative or NaN seconds fail. Waits are sequential: a wait requested while anoth
 rejected, and `world/stop` (`std_srvs/srv/Trigger`) cancels the pending one. A run fixes the task, seed and scene options. To start over, stop the run and launch another.
 [HALO](halo.md) also supports an idle reset of the same task and seed. A stepped run's step limit is its task's
 `max_steps` in the simulator's task catalog (`simulators/<sim>/tasks.toml`), upstream's
-evaluation horizon, which `kinex-sim tasks list --json` lists before any launch; a task whose
-upstream has none, such as ABC's, has no limit. A realtime run has no step limit: world time
+evaluation horizon, which `kinex-sim tasks list --json` lists before any launch; a task without
+one has no limit. A realtime run has no step limit: world time
 passes whether or not anyone spends it. An episode ends at its step limit, if it
 has one, or when a simulator step fails. Launched with `--early-stop`, it also ends where
 its simulator's own evaluator ends one: at a success for every simulator, and at a task
 failure the evaluator reports for ABC's `ball_tray_balancing`, RoboDojo and HandsOn (see
 their pages). The record states why as its `reason`: `success`, `failure` with the native
-`cause`, `timeout`, `error` with the error, or `stopped` for a run stopped before its
-episode ended; `first_success_step` is the step of the first success either way, and
-`early_stop` says how the run was launched. Termination completes a wait due on that tick
-and fails an unfinished one; from then on, every wait's reply and every goal's result say
-`the episode has ended`, never why: the reason is the evaluator's, kept in the record. A run stopped before its episode ended has a simulator whose evaluator makes final checks
-at the step limit (RoboDojo's include ending poses) make them on the state the episode is
-left in; its record's `final_checked` says so. A wait admitted before a client times out stays pending until it completes
+`cause`, `timeout`, `error` with the error of a failed step, or `stopped` for a run stopped before
+its episode ended, with the `error` that stopped it, if one did; `first_success_step` is the
+step of the first success either way, and
+`early_stop` says how the run was launched. On the final step, a pending wait succeeds if its
+time is up or a goal ends. Otherwise it fails. Either way the reply includes `the episode has ended`.
+Goals that finish on that step keep their own results. The world aborts any remaining goals with
+`the episode has ended`. Only the evaluator's record gives the reason. If a simulator normally
+checks the final state at the step limit, it also checks the state left by an earlier manual stop.
+RoboDojo checks ending poses, for example. The record's `final_checked` field indicates whether
+these checks ran at shutdown. A wait admitted before a client times out stays pending until it completes
 or `world/stop` cancels it; abrupt process loss may prevent a response, so use wall
 timeouts.
 
@@ -164,11 +221,11 @@ device; two arms may keep the same native names. An arm the simulator commands b
 pose of its tip link, as HandsOn's arms and LIBERO's under `--config osc` are, takes instead a
 `trajectory_msgs/msg/MultiDOFJointTrajectory` of tip poses in `<arm>/base` on
 `<arm>/pose_target`, timed alike, and reports the measured tip on `<arm>/pose_state`
-(`sensor_msgs/msg/MultiDOFJointState`). Under `--config goals`, RoboDojo's and RoboCasa's arms and grippers
-take goals instead, on Json actions of their own: `<arm>/move` steps the gripper's TCP to a pose in a gear, and
-`<gripper>/grasp` and `<gripper>/release` run the fingers until they stop (see
-[RoboDojo's goals](robodojo.md#goals) and [RoboCasa's](robocasa.md#goals)); by default they
-take the joint and grip targets of the others. Grippers accept a
+(`sensor_msgs/msg/MultiDOFJointState`). [RoboDojo's HexaShell configuration](robodojo.md#hexashell-configuration)
+and [RoboCasa's handcrafted configuration](robocasa.md#handcrafted-configuration) provide Json actions for `move`, `grasp` and `release`.
+By default both take joint and grip targets. Under `--config goal`, RoboTwin's arms and grippers take such
+actions beside their targets: `<arm>/move` takes the TCP to a pose through the arm's joints (see
+[RoboTwin's goal configuration](robotwin.md#goal-configuration)). Grippers accept a
 `std_msgs/msg/Float64` position on `<gripper>/target`, in each simulator's native
 command units (LIBERO's finger metres; the normalized 0..1 opening of ABC, RoboTwin
 and RoboDojo; RoboCasa's integrated -1..1 command; BEHAVIOR's smooth -1..1 R1Pro command).
@@ -215,9 +272,11 @@ A stepped recording is synchronous: the recorder acknowledges, on
 `world/spectator/acknowledged`, the latest stamp it holds for every view, and the world
 takes no step while its latest sample is unacknowledged, so no frame is dropped; the
 encoder queue waits instead of dropping too. Stepping only waits wall time, never world
-time. A recorder that acknowledges nothing for 60 s stops the world with an error, which
-fails the run. A realtime recording cannot hold the world, whose pacing is the wall
-clock: its frames can be dropped, as a live inspection stream's are.
+time. During stepping, 60 s without an acknowledgement stops the world and fails the run.
+At episode end or shutdown, the world waits up to 10 s of wall time for confirmation of the
+final frame, even if it was already sampled on schedule. A timeout fails the recording and run
+while preserving the simulator's evaluation. Realtime recording never waits for acknowledgements
+and can drop frames.
 
 ```bash
 kinex-sim launch abc/pouring --execution-mode stepped --detach --record ./recordings/pouring
@@ -269,7 +328,8 @@ with tracked changes. It exports the pinned tree and applies ordered patches in
 generated source before repreparing; assets stay cached. Export/patch failures
 never publish a partial tree.
 
-Downloads use file locks, atomic extraction and upstream checksums where supplied.
+Downloads use file locks, atomic extraction and upstream checksums where supplied. A download cut
+off is an error, and the next preparation resumes it.
 `KINEX_SIM_ASSET_SEED=DIR` adopts an existing, already extracted asset depot laid
 out by simulator (`DIR/<simulator>/...`): each file is verified against its pin
 and then renamed into the store, so it must share the store's filesystem. A seeded
@@ -327,10 +387,11 @@ pixi run --frozen -e abc python -m pytest -q tests/integration
 kinex-sim demo abc
 kinex-sim demo libero --execution-mode realtime
 kinex-sim demo robotwin
+kinex-sim demo robotwin --config goal
 kinex-sim demo robodojo
-kinex-sim demo robodojo --config goals
+kinex-sim demo robodojo --config hexashell
 kinex-sim demo robocasa
-kinex-sim demo robocasa --config goals
+kinex-sim demo robocasa --config handcrafted
 kinex-sim demo behavior --timeout 1800
 kinex-sim demo handson --timeout 1800
 kinex-sim demo halo
@@ -339,6 +400,11 @@ kinex-sim demo bidex
 
 None of the commands above needs Kinex. The checks that do are together in `tests/kinex`
 and run on their own; see [Kinex compatibility checks](kinex.md#compatibility-checks).
+
+On pushes to `main` and pull requests, `ci.yml` runs the unit tests, `ruff check` and the
+comparison of `custom_interfaces` with Kinex's. For a paired interface change, use the
+same branch name in both repositories. Pull requests from this repository check that
+Kinex branch when it exists. All other runs compare against Kinex's default branch.
 
 Unit tests cover the command buffer, scheduling, the robot catalog, source
 preparation and caches. Native checks compare actions and timing with upstream and

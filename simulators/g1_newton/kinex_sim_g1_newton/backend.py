@@ -211,6 +211,9 @@ class G1NewtonSim:
         self.generation, self.stopped = 0, False
 
     # ------------------------------------------------------------- episode
+    def load(self, task, seed):
+        return self.reset(task, seed)
+
     def reset(self, task, seed, randomize=True):
         entry = resolve("g1_newton", task=task)[2]
         native = entry["native_task"]

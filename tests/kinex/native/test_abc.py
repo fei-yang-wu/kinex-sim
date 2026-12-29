@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from kinex_sim_abc.backend import AbcSim
+from abc_adapter.backend import AbcSim
 from tests.kinex.geometry import Rig, compose, requires_kinex, rt
 
 pytestmark = requires_kinex
@@ -24,7 +24,7 @@ def test_rig_matches_native_arms_grippers_and_cameras(tmp_path, task):
     rig = Rig("abc", tmp_path)
     sim = AbcSim()
     try:
-        sim.reset(task, 0, False)
+        sim.load(task, 0)
         target = sim.state()[0]
         target[[0, 7]] += .1
         target[[6, 13]] = .5

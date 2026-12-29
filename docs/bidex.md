@@ -74,7 +74,7 @@ part of the episode's time.
 head camera, the wrist cameras or both, by up to 1.8 cm and 6°, with a delta drawn per
 episode from upstream's committed pose bank (`bidex/eval/ood.py`). ID episodes keep the
 nominal mounts. `kinex-sim setup bidex/TASK --seed N` exports the episode's mounts: the
-catalog rig holds the nominal ones, and `kinex_sim_bidex.workspace` moves them by the
+catalog rig holds the nominal ones, and `bidex_adapter.configurations.basic.workspace` moves them by the
 episode's delta with upstream's own plan, without MuJoCo; it needs `kinex-sim prepare bidex`.
 
 **Instruction.** The [task description](devices.md#task-description)'s `instruction` is the
@@ -85,7 +85,7 @@ into the tray. Leave the milk. Pick up the lemon from the shelf and put it into 
 instead." This is the one deliberate departure from the evaluator's protocol.
 
 **Timing.** Control runs at 25 Hz: twenty 2 ms MuJoCo substeps per step. A step costs about
-10 ms of wall time, and a reset about 3.5 s. A stepped run's step limit, the
+10 ms of wall time, and a load about 3.5 s. A stepped run's step limit, the
 catalog's `max_steps`, is the evaluator's horizon: the task's `max_steps`, otherwise 1.2 × the
 90th percentile of its demonstration lengths. The task's `max_seconds`, never shorter, also
 ends a stepped episode; a realtime run has no limit.
@@ -100,6 +100,10 @@ benchmark's 0–100 progress score (the weights of the subtasks credited so far)
 evaluator's `eval_seed` and `episode`.
 
 ## Devices
+
+Arm and hand targets and camera operations are defined in the
+[standard configuration](../simulators/bidex/bidex_adapter/configurations/basic/).
+The [rig data](../simulators/bidex/rigs/) supplies measured frames, profiles and URDFs for setup.
 
 | Device | Interfaces |
 |---|---|

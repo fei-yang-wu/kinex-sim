@@ -6,14 +6,17 @@ patches = "patches/robotwin"
 python_path = "simulators/robotwin"
 # RoboTwin is a source tree, not an installable package; the backend imports it in place.
 install = []
-asset_preparer = "kinex_sim_robotwin.assets:prepare"
-asset_checker = "kinex_sim_robotwin.assets:check_task"
+asset_preparer = "robotwin_adapter.assets:prepare"
+asset_checker = "robotwin_adapter.assets:check_task"
 default_task = "handover_block"
-ros_package = "kinex_sim_robotwin"
+ros_package = "robotwin_adapter"
 environment = "robotwin"
 task_catalog = "tasks.toml"
+# Clean and Hard share native task names: launches, preparation and checks name the catalog task.
+task_selector = "catalog"
 
-# The backend's device inventory; catalog rigs must declare exactly these devices.
+# The backend's device inventory; catalog rigs must declare exactly these devices. The arms take joint targets and
+# the grippers grip targets on topics: the basic configuration.
 [devices]
 left_arm = "joint"
 left_gripper = "gripper"
@@ -22,3 +25,13 @@ right_gripper = "gripper"
 head_camera = "rgbd"
 left_camera = "rgbd"
 right_camera = "rgbd"
+
+# The adapter owns the operations, optional profile changes and shipped workspace content in
+# robotwin_adapter/configurations/NAME/. The devices table below overrides kinds in [devices].
+[configurations.basic]
+description = "The standard devices, by name: the arms take joint targets and the grippers grip targets on topics, upstream's own commands"
+devices = {}  # [devices] above, unchanged
+
+[configurations.goal]
+description = "Goals for the arms and grippers beside basic's joint trajectories and normalized gripper targets: an arm's move solves its gripper's TCP pose once for the arm's joints and moves them there in joint space, and a gripper's grasp and release run its fingers until they stop. Each device takes its latest goal or target. RGB-D cameras. Ships kinex.lib.mover"
+devices = {}  # the same devices, with goals beside their targets

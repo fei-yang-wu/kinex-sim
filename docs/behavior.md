@@ -91,14 +91,15 @@ RoboEnv's resolved versions, with the generated tree's OmniGibson and BDDL insta
 editable. The worker simulates and renders on one GPU, the first
 in `CUDA_VISIBLE_DEVICES` (default 0), and hides the others: on IOMMU hosts Kit
 otherwise validates peer-to-peer access between every GPU, holding each for minutes.
+See [Isaac Sim 5.1 startup](README.md#isaac-sim-51-startup) for the optional RTX workaround on the L40S host.
 `CUDA_VISIBLE_DEVICES=3 kinex-sim launch ...` selects GPU 3. Booting Kit and loading a house takes several minutes (the first boot on a host
 also compiles kernels); allow `--timeout 1800`. `OMNI_KIT_ACCEPT_EULA` defaults to
 `YES`.
 
-Preparation exports BEHAVIOR-1K into `.runtime/behavior` and applies RoboEnv's
-two patches: OmniGibson's dataset-recording and LeRobot wrappers become optional
-imports and extras, and `OMNIGIBSON_RENDER_GPU` selects the Vulkan renderer apart
-from the CUDA physics device.
+Preparation exports BEHAVIOR-1K into `.runtime/behavior` and applies six patches, which
+`patches/behavior/series` describes. The first two are RoboEnv's: OmniGibson's
+dataset-recording and LeRobot wrappers become optional imports and extras, and
+`OMNIGIBSON_RENDER_GPU` selects the Vulkan renderer apart from the CUDA physics device.
 
 OmniGibson's macro particle systems updated the physics handles, which rebuilds every
 physics view, after each particle they added or removed, twice per physical particle
@@ -134,6 +135,10 @@ KINEX_SIM_BEHAVIOR_ACCEPT_LICENSE=YES KINEX_SIM_ASSET_SEED=DIR kinex-sim prepare
 ```
 
 ## R1Pro
+
+The R1Pro device layout, state and camera operations are defined in the
+[standard configuration](../simulators/behavior/behavior_adapter/configurations/basic/).
+The [rig data](../simulators/behavior/rigs/) supplies measured frames, profiles and URDFs for setup.
 
 The R1Pro runs with the evaluator's `eval/r1pro.yaml` and settings: action
 frequency 30 Hz over 120 Hz physics, assisted grasping, a 250 kg base so contact
@@ -189,7 +194,7 @@ The spectators render with every step, and loading settles them at their start p
 16 renders; a spectator sample reads the latest frame.
 
 ```bash
-pixi run --frozen -e behavior-native smoke   # controls, cameras, reset, slicer and vacuum rules
+pixi run --frozen -e behavior-native smoke   # controls, cameras, episode, slicer and vacuum rules
 pixi run --frozen -e behavior test-ros
 kinex-sim demo behavior --timeout 1800
 ```

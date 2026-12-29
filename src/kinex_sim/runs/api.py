@@ -8,7 +8,7 @@ import sys
 import time
 import uuid
 
-from kinex_sim.catalog import check_configuration, resolve, simulator
+from kinex_sim.catalog import check_configuration, resolve, selected_task, simulator
 from kinex_sim.project import project_root
 from kinex_sim.recording import destination, reserve
 from kinex_sim.storage import run_environment, write_json
@@ -16,7 +16,7 @@ from kinex_sim.provisioning.environment import activated, overlay_command
 from kinex_sim.provisioning.setup import doctor
 from kinex_sim.runtime.description import stated
 from .records import SCHEMA, alive, directory, on_domain, read, select, wait_stopped
-from .processes import signal_owner
+from .processes import STOP_S, signal_owner
 
 SPECTATOR_RATE_HZ = 10.
 SPECTATOR_SIZE = (960, 720)
@@ -58,7 +58,7 @@ def launch_arguments(config, task, options, *, configuration=None, scene=None, r
     """The world graph's launch arguments for a catalog task and launch options: its backend, task and seed, its
     execution mode and, in a stepped run, its step limit, its configuration and scene, and a recording's spectators."""
     mode = options.get("execution_mode") or ("stepped" if demo else None)
-    arguments = [f"backend:={config['name']}", f"task:={task['native_task']}"]
+    arguments = [f"backend:={config['name']}", f"task:={selected_task(config, task)}"]
     # A catalog task may name a default seed, e.g. a scene that is stable from seed 0.
     seed = options.get("seed") if options.get("seed") is not None else task.get("seed")
     # A stepped run ends at the task's step limit, its catalog's max_steps (upstream's evaluation horizon); a realtime
@@ -128,7 +128,7 @@ def launch(selection, *, project=None, options=None, demo=False):
     except BaseException:
         if process.poll() is None:
             process.terminate()
-            process.wait(timeout=45)
+            process.wait(timeout=3 * STOP_S)
         raise
 
 

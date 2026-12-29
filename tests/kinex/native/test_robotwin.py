@@ -2,7 +2,8 @@
 import numpy as np
 import pytest
 
-from kinex_sim_robotwin.backend import RoboTwinSim, pose_matrix
+from robotwin_adapter.backend import RoboTwinSim
+from robotwin_adapter.configurations.basic.configuration import pose_matrix
 from tests.kinex.geometry import Rig, compose, requires_kinex, rt
 
 pytestmark = requires_kinex
@@ -23,7 +24,7 @@ def assert_pose(expected, measured, atol=2e-5):
 @pytest.fixture(scope="module")
 def sim():
     sim = RoboTwinSim()
-    sim.reset("handover_block", 0)
+    sim.load("handover_block", 0)
     yield sim
     sim.close()
 

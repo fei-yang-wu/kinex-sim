@@ -109,6 +109,9 @@ class VegaWujiSim:
         self.phase = "idle"
 
     # ------------------------------------------------------------- episode
+    def load(self, task, seed):
+        return self.reset(task, seed)
+
     def reset(self, task, seed, randomize=True):
         from greenlet import greenlet  # noqa: F401  (checked here: the program runner needs it)
         from kinex_sim.catalog import resolve

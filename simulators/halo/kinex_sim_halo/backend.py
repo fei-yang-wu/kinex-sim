@@ -115,6 +115,9 @@ class HaloSim:
         self.program = self._spectator = self._trajectory = None
         self._renderers = {}
 
+    def load(self, task, seed):
+        return self.reset(task, seed)
+
     def reset(self, task, seed, randomize=True):
         entry = resolve("halo", task=task)[2]
         native = entry["native_task"]

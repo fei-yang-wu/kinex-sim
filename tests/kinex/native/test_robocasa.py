@@ -1,8 +1,8 @@
 """The exported mobile rig's chain base -> torso:top -> arm:flange agrees with MuJoCo, and so does the flange pose
-the arm reports in the goals configuration."""
+the arm reports in the handcrafted configuration."""
 import numpy as np
 
-from kinex_sim_robocasa.backend import RoboCasaSim
+from robocasa_adapter.backend import RoboCasaSim
 from tests.kinex.geometry import Rig, compose, requires_kinex, rt, xyzq
 
 pytestmark = requires_kinex
@@ -17,13 +17,13 @@ def test_catalog_chain_cameras_and_fingers_match_measurements(tmp_path):
     rig = Rig("robocasa", tmp_path)
     sim = RoboCasaSim()  # the standard devices' joint targets move the chain through its joints
     try:
-        sim.reset(sim.default_task, 0)
+        sim.load(sim.default_task, 0)
         model, data = sim.model, sim.data
 
         def body(name):
             return rt(data.xpos[model.body(name).id], data.xquat[model.body(name).id])
 
-        # The fingers follow the integrated command only at rest, so check them at reset.
+        # The fingers follow the integrated command only at rest, so check them at the start.
         grip = [sim.state()[0][7]]
         for link, finger in (("leftfinger", "gripper0_right_leftfinger"),
                              ("rightfinger", "gripper0_right_rightfinger")):
@@ -54,9 +54,9 @@ def test_catalog_chain_cameras_and_fingers_match_measurements(tmp_path):
 
 def test_reported_flange_pose_is_the_rig_arm_fk(tmp_path):
     rig = Rig("robocasa", tmp_path)
-    sim = RoboCasaSim(cameras=(), configuration="goals")
+    sim = RoboCasaSim(cameras=(), configuration="handcrafted")
     try:
-        sim.reset(sim.default_task, 0)
+        sim.load(sim.default_task, 0)
         start = sim.tip_pose("arm")
         hold = np.r_[sim.state()[0][:9], 0., 0., 0.]
         for offset in ((0., 0., 0.), (.04, -.03, 0.)):

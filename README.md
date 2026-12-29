@@ -29,7 +29,7 @@ tasks as a ROS 2 graph:
 | --- | --- | --- | --- |
 | [ABC](docs/abc.md) ([upstream](https://github.com/amazon-far/abc)) | MuJoCo | Two YAM arms | 33 |
 | [LIBERO](docs/libero.md) ([upstream](https://github.com/Lifelong-Robot-Learning/LIBERO)) | MuJoCo (robosuite) | Franka Panda | 130 |
-| [RoboTwin 2.0](docs/robotwin.md) ([upstream](https://github.com/RoboTwin-Platform/RoboTwin)) | SAPIEN | ALOHA AgileX, two arms | 50 |
+| [RoboTwin 2.0](docs/robotwin.md) ([upstream](https://github.com/RoboTwin-Platform/RoboTwin)) | SAPIEN | ALOHA AgileX, two arms | 50, each Clean and Hard |
 | [RoboDojo](docs/robodojo.md) ([upstream](https://github.com/RoboDojo-Benchmark/RoboDojo)) | Isaac Sim 5.1 | Two ARX X5 arms | 42, and 12 randomized variants |
 | [RoboCasa](docs/robocasa.md) ([upstream](https://github.com/robocasa/robocasa)) | MuJoCo (robosuite) | Franka Panda on an Omron mobile base | 365 |
 | [BEHAVIOR](docs/behavior.md) ([upstream](https://github.com/StanfordVL/BEHAVIOR-1K)) | Isaac Sim 5.1 (OmniGibson) | R1Pro mobile manipulator | 100 |
@@ -45,6 +45,9 @@ Each page lists the simulator's devices, assets, configurations and known issues
 - [Git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) and [Pixi](https://pixi.sh)
 - A graphics driver with EGL support
 - For RoboDojo, BEHAVIOR and HandsOn, an NVIDIA GPU that Isaac Sim 5.1 supports
+
+For the optional RTX startup workaround on the L40S host with driver 595.112.07,
+see [Isaac Sim 5.1 startup](docs/README.md#isaac-sim-51-startup).
 
 Asset downloads range up to tens of gigabytes per simulator; see each simulator's page before
 preparing it.
@@ -129,12 +132,14 @@ The devices of a run share one interface:
 | Camera | `<camera>/image`, `<camera>/camera_info`, and `<camera>/depth` for RGB-D |
 
 Some simulators command arms by pose instead, and several offer alternative device sets through
-`--config`, such as RoboDojo's and RoboCasa's `goals`, which moves arms and grippers by goals. See
-[Devices and robot catalog](docs/devices.md).
+`--config`, such as `hexashell` on RoboDojo and RoboCasa, which controls arms and grippers via actions, and `goal`
+on RoboTwin, actions beside the joint and grip targets. See
+[Devices and robot catalog](docs/devices.md#robot-catalog-and-workspace-setup) for how each simulator
+combines its measured rigs, device configurations and task-specific calibration during setup.
 
 ### Execution modes
 
-- `--execution-mode realtime` (default): the world steps continuously, paced by the wall clock.
+- `--execution-mode realtime` (default): the world keeps advancing while the agent thinks, as fast as the simulator runs.
 - `--execution-mode stepped`: the world advances only during a `world/wait`. Commands and camera
   reads cost no simulation time. A stepped episode ends at its task's step limit, upstream's
   evaluation horizon where it has one, and with `--early-stop` also where upstream's evaluator
