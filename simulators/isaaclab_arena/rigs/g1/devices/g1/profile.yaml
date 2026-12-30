@@ -1,0 +1,107 @@
+name: g1
+runtime:
+  domain_id: 0
+  nodes: []
+  ready_timeout_s: 30
+operations:
+  joint_state:
+    description: Measured joint positions and velocities in URDF units, stamped at acquisition.
+    transport: topic
+    direction: output
+    endpoint: /g1/joint_state
+    type: sensor_msgs/msg/JointState
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: transient_local
+    timeout_s: 10
+  stop:
+    description: Cancel the skill and blend into standing hold.
+    transport: service
+    direction: input
+    endpoint: /g1/stop
+    type: std_srvs/srv/Trigger
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 10
+  robot_state:
+    description: Send {} for body and finger encoders in radians, xyzw attitude, gyro, local leg odometry in metres, posture and skill
+      phase.
+    transport: service
+    direction: input
+    endpoint: /g1/robot_state
+    type: custom_interfaces/srv/Json
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 10
+  execute_skill:
+    description: Send a skill or {"sequence":[...]} with seconds per skill in multiples of 0.2. Choose stand_hold, walk_forward, walk_backward,
+      sidestep (side left or right), turn_in_place (yaw_rad), set_posture (level 0 to 1), follow_path (points as local forward/left
+      pairs in metres) or set_hands (upper, eight amplitudes, or fingers_rad in hand_joints order). Use world/wait to advance.
+    transport: action
+    direction: input
+    endpoint: /g1/execute_skill
+    type: custom_interfaces/action/Json
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 120
+loaded: true
+meta:
+  created_at: '2026-10-24T00:00:00Z'
+  updated_at: '2026-10-24T00:00:00Z'
+type: joint
+description: Unitree G1 with 29 body joints, two three-finger hands and a floating pelvis.
+source: introspected
+calibrated_at: null
+method: introspection
+model:
+  format: urdf
+  path: g1.urdf
+  base_link: base_link
+  tip_links: []
+limits: native
+home:
+  left_hip_pitch_joint: -0.1
+  left_hip_roll_joint: 0.0
+  left_hip_yaw_joint: 0.0
+  left_knee_joint: 0.3
+  left_ankle_pitch_joint: -0.2
+  left_ankle_roll_joint: 0.0
+  right_hip_pitch_joint: -0.1
+  right_hip_roll_joint: 0.0
+  right_hip_yaw_joint: 0.0
+  right_knee_joint: 0.3
+  right_ankle_pitch_joint: -0.2
+  right_ankle_roll_joint: 0.0
+  waist_yaw_joint: 0.0
+  waist_roll_joint: 0.0
+  waist_pitch_joint: 0.0
+  left_shoulder_pitch_joint: 0.0
+  left_shoulder_roll_joint: 0.0
+  left_shoulder_yaw_joint: 0.0
+  left_elbow_joint: 0.0
+  left_wrist_roll_joint: 0.0
+  left_wrist_pitch_joint: 0.0
+  left_wrist_yaw_joint: 0.0
+  right_shoulder_pitch_joint: 0.0
+  right_shoulder_roll_joint: 0.0
+  right_shoulder_yaw_joint: 0.0
+  right_elbow_joint: 0.0
+  right_wrist_roll_joint: 0.0
+  right_wrist_pitch_joint: 0.0
+  right_wrist_yaw_joint: 0.0
+stop:
+  behavior: hold
+  affected_devices:
+  - g1
+frames:
+  base:
+    parent: null
+    translation_m: null
+    rotation_xyzw: null

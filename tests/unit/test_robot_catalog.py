@@ -59,6 +59,11 @@ def expected_operations(sim, configuration, name, kind):
             return {"joint": MOVE | {"home", "plan"}, "gripper": GRIP | {"grasped"}}.get(kind, STANDARD[kind])
         if kind == "joint":
             return STANDARD[kind] | {"pose_state"}
+    if sim == "isaaclab_arena":
+        if name == "world":
+            return STANDARD[kind] | {"judge"}
+        if name == "g1":
+            return (STANDARD[kind] - {"joint_target"}) | {"execute_skill", "robot_state"}
     if sim == "halo":
         if name == "world":
             return STANDARD[kind] | {"reset", "judge"}

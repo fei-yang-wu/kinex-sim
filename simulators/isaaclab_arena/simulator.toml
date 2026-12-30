@@ -1,0 +1,14 @@
+name = "isaaclab_arena"
+source_mode = "local"
+install = []
+python_path = "simulators/isaaclab_arena"
+ros_package = "kinex_sim_isaaclab_arena"
+environment = "halo"
+task_catalog = "tasks.toml"
+default_task = "isaaclab_arena/galileo-g1-locomanip-pick-and-place"
+asset_preparer = "kinex_sim_isaaclab_arena.assets:prepare"
+asset_checker = "kinex_sim_isaaclab_arena.assets:check_task"
+
+[devices]
+g1 = "joint"
+camera_head = "rgb"

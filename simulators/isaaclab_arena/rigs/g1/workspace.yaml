@@ -1,0 +1,14 @@
+identity:
+  id: g1
+  name: Unitree G1 with three-finger hands
+  kind: humanoid
+  model: G1
+  source: user
+devices:
+  source: user
+safety:
+  source: user
+  keep_out_zones: []
+meta:
+  created_at: '2026-12-15T00:00:00Z'
+  updated_at: '2026-12-15T00:00:00Z'

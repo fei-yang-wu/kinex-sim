@@ -34,6 +34,7 @@ tasks as a ROS 2 graph:
 | [RoboCasa](docs/robocasa.md) ([upstream](https://github.com/robocasa/robocasa)) | MuJoCo (robosuite) | Franka Panda on an Omron mobile base | 365 |
 | [BEHAVIOR](docs/behavior.md) ([upstream](https://github.com/StanfordVL/BEHAVIOR-1K)) | Isaac Sim 5.1 (OmniGibson) | R1Pro mobile manipulator | 100 |
 | [HandsOn](docs/handson.md) ([upstream](https://github.com/TsinghuaC3I/HandsOn)) | Isaac Sim 5.1 (Isaac Lab) | Two ROKAE AR5 arms with Wuji hands | 66 |
+| [Isaac Lab-Arena](docs/isaaclab_arena.md) (local checkout) | OVPhysX | Unitree G1 with Spectral WBC | 20 G1 benchmark tasks |
 | [HALO bedroom](docs/halo.md) (local assets) | MuJoCo | Unitree G1 | 15: 6 single tasks, 3 chains, 3 box transfers and 3 five-finger transfers |
 | [BiDex-100](docs/bidex.md) ([upstream](https://github.com/robbyant-research/BiDex-100)) | MuJoCo | Two Franka FR3v2 arms or an Astribot S1, with Sharpa Wave hands | 106, each in and out of domain |
 

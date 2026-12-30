@@ -1,7 +1,7 @@
 # Design and usage
 
 Kinex-Sim exposes public robotics simulators, currently ABC, LIBERO, RoboTwin,
-RoboDojo, RoboCasa, BEHAVIOR, HandsOn, BiDex-100 and the local [HALO bedroom](halo.md), as managed ROS 2 graphs. It uses native ROS topics,
+RoboDojo, RoboCasa, BEHAVIOR, HandsOn, BiDex-100, [Isaac Lab-Arena](isaaclab_arena.md) and the local [HALO bedroom](halo.md), as managed ROS 2 graphs. It uses native ROS topics,
 services and actions, with no HTTP or WebSocket bridge. The command-line environment stays
 separate from simulator environments.
 
@@ -366,6 +366,8 @@ Pixi environment, asset preparer and checker, demo, a catalog rig built by
 `tools/robots`, and unit/native/geometry/ROS tests.
 
 ## Verification
+
+For the local G1 benchmark, follow the [recorded Arena checks](isaaclab_arena.md#verification).
 
 `--frozen` keeps `pixi.lock` as committed. Without it, some pixi versions rewrite the lock's
 platform names; Kinex-Sim identifies the lock by what it locks, so that alone does not make a
