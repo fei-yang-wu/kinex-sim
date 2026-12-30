@@ -10,7 +10,7 @@ from kinex_sim.catalog import resolve
 PROJECT = Path(__file__).resolve().parents[3]
 ARENA = PROJECT / "third_party/isaaclab_arena"
 PYTHON = ARENA / ".pixi/envs/default/bin/python"
-PIN = "f434a0a41ed015c51010249a3375edb5c47d87c1"
+PIN = "98bb3f77532c633fdbc59965ef05ccb690fc0cd2"
 LAB_PIN = "2fa6806ba3b2e90c69406acd766c3d863a1e8358"
 IL = Path(os.environ.get("ARENA_IL_ROOT", Path.home() / "Documents/SL/IsaacLab-Imitation"))
 AGENTIC = Path(os.environ.get("ARENA_AGENTIC_ROOT", PROJECT.parent / "agentic"))

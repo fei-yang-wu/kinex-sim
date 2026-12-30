@@ -1,6 +1,6 @@
 # Isaac Lab-Arena · Unitree G1
 
-The [G1 benchmark](https://github.com/fei-yang-wu/IsaacLab-Arena/blob/f434a0a41ed015c51010249a3375edb5c47d87c1/isaaclab_arena_environments/g1_benchmark/README.md)
+The [G1 benchmark](https://github.com/fei-yang-wu/IsaacLab-Arena/blob/98bb3f77532c633fdbc59965ef05ccb690fc0cd2/isaaclab_arena_environments/g1_benchmark/README.md)
 has 20 [task IDs](../simulators/isaaclab_arena/tasks.toml). Galileo is the default. Arena runs
 one CUDA environment with standalone OVPhysX and OVRTX at 200 Hz physics and 50 Hz control.
 The worker honors terminal flags even without `--early-stop` and limits Arena to one episode.
@@ -15,9 +15,12 @@ The worker honors terminal flags even without `--early-stop` and limits Arena to
 | async | Moving target, dynamic obstacle |
 | industrial | Floor box lift, cart push |
 
-The fork uses Arena's Galileo assets plus lightweight procedural scenes with imported
-HALO and RoboEnv collision geometry and adapted G1 Newton layouts. Scores are specific to
-these layouts and predicates. The fork does not require the original scene directories.
+Galileo uses Arena's native assets. The other 19 tasks reference revision-pinned SimReady
+Central packages with calibrated collision geometry, a room lit by Arena's HomeOfficeHDRRobolab
+and a spring-driven button where needed. The top drawer uses the source prismatic joint. The cart
+uses fixed visual wheels with low-friction rigid contacts. Its push mobility remains unverified.
+First use populates the Hugging Face cache. Set `HF_HUB_OFFLINE=1` after warming all packages.
+No local HALO or RoboEnv scene directories are used.
 
 ## Installation
 
@@ -29,7 +32,7 @@ After accepting the NVIDIA license, start in the Kinex-Sim repository root.
 git clone -b feat/align-imitationlab-deps https://github.com/fei-yang-wu/IsaacLab-Arena.git third_party/isaaclab_arena
 (
   cd third_party/isaaclab_arena
-  git switch --detach f434a0a41ed015c51010249a3375edb5c47d87c1
+  git switch --detach 98bb3f77532c633fdbc59965ef05ccb690fc0cd2
   git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init submodules/IsaacLab
   pixi install --locked
 )
@@ -58,8 +61,8 @@ The stock baseline uses Homie v2 + Pink with zero navigation, initial pelvis-rel
 targets and a 0.75 m base-height command. The Spectral variant replaces the Pink action with an
 absolute position action, removes the Pink-only command echoes, navigation flags and controller
 reset callback, and applies final_rate03 Kp/Kd to the 29 body joints. All changes are on the
-per-episode configuration. The adapter adds only an independent
-side-view RGB sensor for review, outside the observation groups.
+per-episode configuration. The adapter adds a third-person review camera and robot–prop
+contact sensors outside the observation groups.
 
 The only inputs to the WBC are 29 encoder positions and velocities, pelvis xyzw attitude and
 body-frame gyro. Gravity comes from attitude. Ankle FK estimates translation from successive
@@ -70,11 +73,18 @@ Arena's policy observation dictionary. The head sensor is available to clients.
 
 `/world/judge` exposes the saved Arena predicate events, progress, physical measurements,
 nominal `object_info`, termination flags, `is_success`, `subtask_progress` and `falls`.
-A reset query reads instantaneous measurements without advancing predicates. A fall ends
-the episode at pelvis height below 0.30 m relative to the floor or tilt above 60° for five
-consecutive ticks. The timeout is 30 s (1,500 ticks). Failures take precedence over a
-simultaneous completion. Reward is the current progress score. All task state remains
-on the evaluation side. Skill completion alone says nothing about task success.
+A reset query reads instantaneous measurements without advancing predicates. The timeout is
+30 s (1,500 ticks). HALO and Newton-derived tasks count a fall after 50 consecutive ticks below
+0.30 m or tilted over 60°. Native and industrial tasks fail immediately below 0.30 m or after five
+tilted ticks. Failures override completion.
+
+`arena_passed` and `is_success` describe Arena completion. Where available, `reference_passed`
+and `reference.passed` apply the source evaluator to the same trace at the current endpoint.
+For example, the HALO campaign allows a 1 m goto radius and Arena requires 0.30 m. Newton
+accepts a held slalom fetch while Arena requires gates and placement. Until a primary scorer
+is selected, `passed` is null on disagreement and otherwise reports the common verdict.
+Use the explicit boolean for the protocol being evaluated. The linked benchmark lists all
+predicate differences. Physical contacts can vary across simulators. The judge is offline only.
 
 ## Joint contract
 
@@ -169,6 +179,7 @@ root=$PWD
   cd third_party/isaaclab_arena
   export OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y LW_API_ENDPOINT=https://api-dev.lightwheel.net
   export PYTHONPATH="$root/src:$root/simulators/isaaclab_arena"
+  pixi run python -m pytest -q isaaclab_arena/tests/test_g1_benchmark.py isaaclab_arena/tests/test_scoring_parity.py
   task=g1_pick_place_local
   pixi run python -m kinex_sim_isaaclab_arena.smoke spectral "$root/recordings/arena/$task" --task "$task"
 )

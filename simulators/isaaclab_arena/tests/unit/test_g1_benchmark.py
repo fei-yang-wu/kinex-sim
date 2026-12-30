@@ -67,3 +67,29 @@ def test_judge_contract(benchmarks, entry):
     assert not audit.report["is_success"] and audit.report["falls"] == 1
     assert audit.report["object_info"] == spec.object_info
     json.dumps(audit.report, allow_nan=False)
+
+
+def test_offline_reference_fields_and_disagreements():
+    report = dict(task="g1_halo_sit", falls=0, is_success=False,
+                  metrics=dict(hip_top_mean_N=120., seat_window_full=False, reference_passed=False))
+    arena.add_judge_fields(report)
+    assert report["hip_top_mean_N"] is None and report["passed"] is False
+    assert report["success"] is False and report["is_success"] is False and report["arena_passed"] is False
+    assert report["scoring_disagreement"] is False
+    report["metrics"].update(seat_window_full=True, reference_passed=True)
+    arena.add_judge_fields(report)
+    assert report["hip_top_mean_N"] == 120.
+    assert report["reference_passed"] is True and report["arena_passed"] is False
+    assert report["passed"] is False and report["success"] is False and report["is_success"] is False
+    assert report["scoring_disagreement"] is True
+    report = dict(task="g1_clutter_pick", falls=0, is_success=True,
+                  metrics=dict(placed_on_target=True, on_mat=True, lifted=True,
+                               drift_1s_m=.004, object_speed_m_s=.07, distractor_max_displacement_m=.04,
+                               peak_table_N=2.454, peak_obstacle_N=0., peak_pedestrian_N=0., peak_wall_N=0.,
+                               reference_passed=True))
+    arena.add_judge_fields(report)
+    assert report["passed"] is True and report["success"] is True and report["is_success"] is True
+    assert report["arena_passed"] is True and report["scoring_disagreement"] is False
+    assert report["lifted"] and report["on_mat"] and report["placed_on_target"]
+    assert report["object_speed_m_s"] == .07 and report["drift_1s_m"] == .004
+    assert report["peak_contact_N"]["table"] == 2.45

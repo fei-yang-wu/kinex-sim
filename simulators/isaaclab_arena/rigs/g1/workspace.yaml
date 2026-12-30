@@ -1,6 +1,6 @@
 identity:
   id: g1
-  name: Unitree G1 with three-finger hands
+  name: Unitree G1 with Inspire 5-finger hands
   kind: humanoid
   model: G1
   source: user

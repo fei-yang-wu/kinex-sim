@@ -12,7 +12,7 @@ def test_arena_catalog():
     _, config, entry = resolve(assets.TASK)
     assert entry["native_task"] == "galileo_g1_locomanip_pick_and_place"
     assert entry["max_steps"] == 30 * 50
-    assert config["devices"] == {"g1": "joint", "camera_head": "rgb"}
+    assert config["devices"] == {"g1": "joint", "camera_head": "rgbd"}
     assert config["environment"] == "halo" and config["source_mode"] == "local"
 
 
@@ -55,7 +55,7 @@ def rig():
     odom = SimpleNamespace(velocity=np.array([.4, 0., 0.]), tilt=0., history=[None]*10,
                            yaw=0., xyz=np.zeros(3))
     skills = Skills(SimpleNamespace(take=take, odom=odom, sensors=SimpleNamespace(gyro=np.zeros(3))),
-                    np.zeros(14), np.tile([-1., 1.], (14, 1)))
+                    np.zeros(24), np.tile([-1., 1.], (24, 1)))
     return skills, plans
 
 
@@ -115,7 +115,7 @@ def test_strafing_uses_body_axes_and_fixed_heading(rig, skill, extra, expected):
 def test_upper_overlay_survives_gait_and_stop_releases_locomotion(rig):
     skills, plans = rig
     skills.start({"sequence": [
-        {"skill": "set_hands", "seconds": .2, "upper": [.3] * 8, "fingers_rad": [.2] * 14},
+        {"skill": "set_hands", "seconds": .2, "upper": [.3] * 8, "fingers_rad": [.2] * 24},
         {"skill": "walk_forward", "seconds": 1.},
     ]})
     for _ in range(11):

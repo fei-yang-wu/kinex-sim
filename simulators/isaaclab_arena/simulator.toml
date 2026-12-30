@@ -11,4 +11,4 @@ asset_checker = "kinex_sim_isaaclab_arena.assets:check_task"
 
 [devices]
 g1 = "joint"
-camera_head = "rgb"
+camera_head = "rgbd"

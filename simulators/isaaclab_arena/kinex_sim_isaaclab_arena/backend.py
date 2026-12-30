@@ -45,14 +45,15 @@ class IsaacLabArenaSim(Backend):
         names = list(self.robot.joint_names)
         body = tuple(contract.isaac_joint_names)
         self.body = [names.index(name) for name in body]
-        self.hands = [i for i, name in enumerate(names) if "_hand_" in name]
-        if sorted(self.body + self.hands) != list(range(43)):
-            raise ValueError(f"unexpected G1 articulation {names}")
+        body_set = set(self.body)
+        self.hands = [i for i in range(len(names)) if i not in body_set]
+        if len(self.body) != 29 or len(self.hands) not in (14, 24):
+            raise ValueError(f"unexpected G1 articulation ({len(self.body)} body, {len(self.hands)} hands): {names}")
         limits = self.robot.data.joint_pos_limits.torch[0].cpu().numpy()
         lower, upper = limits[self.body].T
         self.layout = ActionLayout(body, (CommandGroup("g1", tuple(range(29)),
                                                        tuple(lower.tolist()), tuple(upper.tolist()), targets=False),))
-        self.devices = device_inventory(self.layout, {"camera_head": "camera_head"})
+        self.devices = device_inventory(self.layout, {"camera_head": "camera_head"}, depth=("camera_head",))
         self.description = {"instruction": instruction}
         self.initialization = {"seed": self.seed, "skills": list(FIELDS), "arena_commit": assets.PIN}
         self._sense()
@@ -115,7 +116,7 @@ class IsaacLabArenaSim(Backend):
             skills.tick()
         except ValueError as exc:
             self.end(OP, str(exc))
-        targets = np.empty(43, np.float32)
+        targets = np.empty(len(self.body) + len(self.hands), np.float32)
         targets[self.body] = self.wbc.targets()
         targets[self.hands] = skills.fingers
         cmd = torch.as_tensor(targets[None], device=self.env.unwrapped.device)
@@ -156,16 +157,22 @@ class IsaacLabArenaSim(Backend):
             world = self.env.unwrapped
             snapshot = measure(world, world.g1_benchmark)
             report["metrics"] = {name: values[0].item() for name, values in snapshot.items()}
+        arena.add_judge_fields(report)
         return report
 
     @torch.inference_mode()
     def intrinsics(self, camera):
-        matrix = self.env.unwrapped.scene["robot_head_cam"].data.intrinsic_matrices.torch[0].cpu().numpy()
-        return 640, 480, *map(float, (matrix[0, 0], matrix[1, 1], matrix[0, 2], matrix[1, 2]))
+        cam = self.env.unwrapped.scene["robot_head_cam"]
+        matrix = cam.data.intrinsic_matrices.torch[0].cpu().numpy()
+        return int(cam.cfg.width), int(cam.cfg.height), *map(float, (matrix[0, 0], matrix[1, 1], matrix[0, 2], matrix[1, 2]))
 
     @torch.inference_mode()
     def render(self, camera):
         return arena.rgb(self.env, "robot_head_cam")
+
+    @torch.inference_mode()
+    def render_depth(self, camera):
+        return arena.depth(self.env, "robot_head_cam")
 
     @torch.inference_mode()
     def render_spectators(self):

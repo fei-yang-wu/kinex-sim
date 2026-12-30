@@ -17,6 +17,15 @@ def _review_camera(head, task):
         eye = np.array([.35, -2.1, 1.45])
     if task == "g1_halo_crouch":
         eye, target = np.array([-2.1, -.35, 1.42]), np.array([0., .6, .7])
+    if task in {"g1_room_transfer", "g1_bimanual_box", "g1_shelf_height", "g1_obstacle_slalom",
+                "g1_async_dynamic_obstacle", "g1_async_moving_target"}:
+        eye, target = np.array([-1.5, -3.65, 2.12]), np.array([-.95, 0., .64])
+    if task == "g1_halo_goto":
+        eye, target = np.array([1.5, -3.8, 2.42]), np.array([1.4, 0., .6])
+    if task == "g1_halo_sit":
+        eye, target = np.array([1.98, -1.14, 1.42]), np.array([.34, .42, .67])
+    if task in {"g1_press_button", "g1_push_button_fetch", "g1_pick_place_local", "g1_clutter_pick", "g1_lift_object"}:
+        eye, target = np.array([.75, -1.92, 1.6]), np.array([.3, 0., .72])
     forward = target - eye
     forward /= np.linalg.norm(forward)
     right = np.cross(forward, [0, 0, 1])
@@ -24,10 +33,21 @@ def _review_camera(head, task):
     rotation = np.column_stack((right, np.cross(forward, right), forward))
     camera = head.copy()
     camera.prim_path = "{ENV_REGEX_NS}/ReviewCamera"
+    camera.data_types = ["rgb"]
+    camera.width = 960
+    camera.height = 720
     camera.offset.pos = tuple(eye.tolist())
     camera.offset.rot = tuple(Rotation.from_matrix(rotation).as_quat().tolist())
     camera.spawn.focal_length = 14.
     camera.spawn.clipping_range = (.05, 30.)
+    camera.render_settings = {
+        **dict(getattr(camera, "render_settings", {}) or {}),
+        "omni:rtx:rendermode": ("Token", "RealTimePathTracing"),
+        "omni:rtx:rtpt:spp": ("Int", 4),
+        "omni:rtx:rtpt:maxBounces": ("UInt", 6),
+        "omni:rtx:pt:denoising:enabled": ("Bool", True),
+        "omni:rtx:pt:denoising:optix:temporal": ("Bool", False),
+    }
     return camera
 
 
@@ -50,6 +70,21 @@ def make(seed, contract=None, task="galileo_g1_locomanip_pick_and_place"):
     def with_review_camera(cfg):
         cfg = original(cfg)
         cfg.scene.review_camera = _review_camera(cfg.scene.robot_head_cam, task)
+        # Offline instrumentation only. Exclude the intended foot/floor contact.
+        from isaaclab.sensors import ContactSensorCfg
+        for item in benchmark.items:
+            if item.role == "background" or item.category in ("zone", "floor", "bin", "room"):
+                continue
+            path = item.name
+            if item.name == "button":
+                path += "/(base|slider)"
+            elif item.name == "drawer":
+                path += "/Geometry/(Carcass|Drawer_[1-4]_1)"
+            elif item.name == "brown_box":
+                path = spec.scene.assets[item.name].get_contact_sensor_prim_path().split("{ENV_REGEX_NS}/")[-1]
+            setattr(cfg.scene, "audit_" + item.name, ContactSensorCfg(
+                prim_path="{ENV_REGEX_NS}/" + path,
+                filter_prim_paths_expr=["{ENV_REGEX_NS}/Robot/.*"]))
         return cfg
 
     spec.env_cfg_callback = with_review_camera
@@ -92,6 +127,15 @@ def rgb(env, name):
     return np.ascontiguousarray(pixels.cpu().numpy())
 
 
+def depth(env, name):
+    raw = env.unwrapped.scene[name].data.output["distance_to_image_plane"].torch[0]
+    if raw.ndim == 3:
+        raw = raw[..., 0]
+    arr = raw.cpu().numpy().astype(np.float32, copy=False)
+    arr = np.where(np.isfinite(arr) & (arr > 0.0), arr, 0.0).astype(np.float32)
+    return np.ascontiguousarray(arr)
+
+
 class Audit:
     """Read the upstream progress snapshot without re-evaluating stateful predicates."""
     def __init__(self, env):
@@ -121,3 +165,31 @@ class Audit:
                            success=success, is_success=success, subtask_progress=float(state.overall_score),
                            progress=asdict(state), predicates=[asdict(event) for event in progress["events"][0]],
                            terminations=flags, metrics=metrics, object_info=world.object_info)
+
+
+def add_judge_fields(report):
+    """Expose evaluator diagnostics from one saved snapshot, without a second physics read."""
+    m = report["metrics"]
+    for key in ("door_or_wall_contact_max_N", "table_contact_max_N", "placed_on_target",
+                "on_mat", "drift_1s_m", "object_speed_m_s", "lifted", "released", "held",
+                "button_clicked_before_lift", "button_max_travel_m", "drawer_max_open_m",
+                "distractor_max_displacement_m", "reference_passed"):
+        if key in m:
+            report[key] = m[key]
+    if report["task"].startswith("g1_halo_"):
+        report["hip_top_mean_N"] = m.get("hip_top_mean_N") if m.get("seat_window_full") else None
+    if "peak_table_N" in m:
+        report["peak_contact_N"] = {k: round(m[f"peak_{k}_N"], 2)
+                                    for k in ("table", "obstacle", "wall", "pedestrian")}
+    passed = bool(report["is_success"])
+    report["arena_passed"] = passed
+    report["passed"] = passed
+    report["success"] = passed
+    report["is_success"] = passed
+    if "reference_passed" in m:
+        ref = bool(m["reference_passed"])
+        report["reference_passed"] = ref
+        report["reference"] = {"passed": ref, "falls": report["falls"]}
+        report["scoring_disagreement"] = bool(ref != passed)
+    else:
+        report["scoring_disagreement"] = False

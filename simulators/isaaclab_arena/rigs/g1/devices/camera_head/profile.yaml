@@ -15,6 +15,17 @@ operations:
       reliability: reliable
       durability: volatile
     timeout_s: 10
+  depth:
+    description: 16UC1 depth registered to image, in millimetres, with the image's stamp; 0 marks missing samples.
+    transport: topic
+    direction: output
+    endpoint: /camera_head/depth
+    type: sensor_msgs/msg/Image
+    qos:
+      depth: 1
+      reliability: reliable
+      durability: volatile
+    timeout_s: 10
   camera_info:
     description: CameraInfo mirroring the profile's color geometry.
     transport: topic
@@ -29,9 +40,9 @@ operations:
 loaded: true
 meta:
   created_at: '2026-10-24T00:00:00Z'
-  updated_at: '2026-10-24T00:00:00Z'
-type: rgb
-description: Head-mounted RGB camera looking forward and down.
+  updated_at: '2026-12-30T00:00:00Z'
+type: rgbd
+description: Head-mounted RGB-D camera looking forward and down.
 source: introspected
 calibrated_at: null
 method: introspection
@@ -41,23 +52,36 @@ color:
   fps: 25
   projection:
     model: pinhole
-    fx: 458.12455261274164
-    fy: 458.12455261274164
+    fx: 351.22882080078125
+    fy: 351.22882080078125
     cx: 320.0
     cy: 240.0
     skew: 0
   distortion:
     model: none
+depth:
+  width: 640
+  height: 480
+  fps: 25
+  quantity: z
+  scale_m_per_unit: 0.001
+  invalid_value: 0
+  valid_range_m:
+    min: 0.05
+    max: 20.0
+  reliable_range_m:
+    min: 0.05
+    max: 20.0
+  registration: color
 frames:
   base:
     translation_m:
-    - 0.04485
-    - 0.0
-    - 0.35325
+    - 0.104
+    - 0.001
+    - 0.478
     rotation_xyzw:
-    - -0.62721
-    - 0.62721
-    - -0.32651
-    - 0.32651
+    - -0.586218089412
+    - 0.586218089412
+    - -0.395409094036
+    - 0.395409094036
     parent: g1:torso_link
-layout: mono
